@@ -27,8 +27,11 @@ scripts/check-fa.py parts/*.tex --level system-docs --terms terms.tsv --manifest
 ```
 
 This settles orthography, forbidden / deprecated calques, half-translated
-noun phrases, split isolates, English `-s` plurals of kept terms,
-leftover Latin ezafe, listing direction, and missing images. Report
+noun phrases, split isolates, English `-s` plurals of kept terms by
+default, leftover Latin ezafe, listing direction, and missing images.
+`english_forms: preserve-source` opts into exact source inflection and
+relaxes the plural/singular-drift checks and accepts capitalization-only
+variants. Report
 counts only — do not spend human review on this list.
 
 ### L1 — Transfer (claims and hedges)

@@ -18,8 +18,10 @@ Most of this file is machine-checked. Run
 `scripts/check-fa.py doc.tex --level <level> --terms terms.tsv --manifest manifest.txt --strict` before reading
 further — it reports un-isolated Latin runs, un-isolated number clusters,
 split clusters, RTL listings, mirrored artwork, English `-s` plurals of
-kept terms, and leftover Persian ezafe on English tokens, so the reading
-below is for the cases that need judgement.
+kept terms by default, and leftover Persian ezafe on English tokens. The
+`english_forms: preserve-source` terms-file setting opts into exact source
+inflection and relaxes the plural and singular/plural drift checks;
+the reading below is for the cases that need judgement.
 
 **Engine caveat.** WeasyPrint does not implement `unicode-bidi: isolate`
 and warns about it on every run. The `dir="ltr"` **attribute** is what

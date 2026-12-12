@@ -96,6 +96,10 @@ States: `todo`, `drafting`, `done`, `needs-review`. Fluency:
 (a part is not `done` without one of those). On resume, read
 `progress.md` and `terms.tsv` first, then the part in `drafting`. Never
 restart a `done` part; never re-decide a term already in `terms.tsv`.
+The requested page/section range is the completion gate: do not end the
+task while any requested part is `todo`, `drafting`, or `needs-review`.
+After assembly, verify the deliverable covers the full range and the TXT
+sidecar has both the opening and closing content of that range.
 
 ## Ambiguity queue
 
@@ -127,7 +131,10 @@ part, look it up in `terms.tsv` first; that is what the file is for.
    `--verify` fails closed: missing poppler tools, no embedded font, or
    a raster that was not written. Compare page count to `inventory.md`
    yourself; the script reports the count, it does not read the inventory.
-3. Look at the rasterised sample pages (first, last, and a middle page).
+3. For a chapter or page-range deliverable, inspect a contact sheet of
+   every rendered page and zoom pages with code, figures, links, or dense
+   layout. For a full book, inspect a contact sheet for every chapter and
+   zoom representative complex pages.
 4. Report the path, the page count, and the queued questions.
 
 If the user asked for a page range, not the whole PDF, extract it with

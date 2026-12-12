@@ -29,6 +29,18 @@ stays English at both levels. The level only moves the boundary for the
 **job** lexicon — ordinary one-word terms of the practice — and their
 operation verbs. The user switches with «سطح journal» or «سطح system-docs».
 
+If the user explicitly asks for technical terms and proper names to stay
+in the exact English form used by the source, preserve source spelling,
+capitalization, and English inflection for those terms. Opt into the
+document-wide form policy by placing `# english_forms: preserve-source` at
+the top of `terms.tsv`. This keeps `transactions` / `bitcoins` as written
+instead of changing them to `transactionها` / `bitcoinها`. It relaxes the
+English plural and singular/plural drift checks and accepts capitalization
+variants of a term. All other lint checks, including forbidden calques and
+RTL isolation, still apply. Without this
+explicit request and marker, use the normal Persian plural suffix rule
+below.
+
 ### Audience (do not collapse these)
 
 - **`system-docs`.** Write for practitioners who already live in the
@@ -64,6 +76,16 @@ word dump (ISO 704 / ISO 12616 practice, simplified for one job):
 | `status` | recommended | `preferred` (default), `admitted`, or `deprecated` |
 | `admitted` | no | Pipe-separated alternate OK forms |
 | `deprecated` | no | Pipe-separated extra forms to avoid (checker also forbids these) |
+
+Optional file-level metadata may precede the TSV header:
+
+```text
+# english_forms: preserve-source
+```
+
+Use this only when the user explicitly requests source-exact English forms.
+It is a document-wide morphology choice, not a way to bypass terminology
+review.
 
 Rules:
 
@@ -197,6 +219,10 @@ terminology decisions, not layout:
   `\en{OpenStack service}ها`. Never `services`, `platforms`, `APIs`,
   `nodes`. Names that merely end in *s* (`Kubernetes`, `Windows`) stay
   as written. Do not attach any other Persian affix (`\en{Go}ی`).
+- The explicit `preserve-source` user mode above takes precedence: retain
+  source-exact English spelling, case, and plural form for kept terms and
+  names, with no Persian suffix. Record it in `terms.tsv`; do not silently
+  apply it to ordinary English words or when the user has not asked for it.
 - No Persian head noun in front of an English name. `\en{OpenStack
   service}ها` stays whole; «سرویس‌های OpenStack» is a half-translation,
   not a compromise.

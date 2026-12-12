@@ -38,6 +38,8 @@
       background: #fff;
     }
     h1, h2, h3, h4 {
+      font-family: "Vazirmatn", "Tahoma", "Segoe UI", sans-serif;
+      font-weight: 700;
       line-height: 1.45;
       break-after: avoid;
       page-break-after: avoid;
@@ -45,6 +47,9 @@
          right align WeasyPrint packs them to the physical left. */
       text-align: right;
     }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.5rem; }
+    h3, h4 { font-size: 1.15rem; }
     p {
       margin: 0.85em 0;
     }
@@ -72,6 +77,11 @@
       white-space: pre-wrap;
       overflow-wrap: break-word;
       padding: 0.75rem 1rem;
+      border: 1px solid #aeb8c2;
+      border-inline-start: 4px solid #526b82;
+      border-radius: 0.25rem;
+      background: #f3f5f7;
+      color: #17212b;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -86,6 +96,16 @@
     }
     a[dir="ltr"] {
       unicode-bidi: isolate;
+    }
+    /* Add class="print-url" when a descriptive link's destination should
+       remain visible on paper as well as clickable. */
+    a.print-url::after {
+      content: " (" attr(href) ")";
+      direction: ltr;
+      unicode-bidi: isolate;
+      font: 0.78em "DejaVu Sans Mono", "Liberation Mono", monospace;
+      overflow-wrap: anywhere;
+      color: #475569;
     }
     figure {
       margin: 1.5rem 0;
