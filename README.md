@@ -73,12 +73,16 @@ to change it.
 
 **Enforcement.** `scripts/check-fa.py --level <level> --terms terms.tsv
 --manifest manifest.txt --strict` fails the build on the mechanical
-rules (orthography, calques, half-translations, English `-s` plurals,
+rules (orthography, calques, half-translations, English `-s` plurals by
+default,
 split isolates, un-isolated Latin and number clusters, listing
 direction, missing images, figure direction, full-page rasters,
 terminology drift). `--strict` requires the terms ledger and the figure
-manifest. The checklist in `SKILL.md` is only the five items a machine
-cannot judge. `tests/run.sh` keeps the checker honest.
+manifest. For user-requested source-exact forms, add
+`# english_forms: preserve-source` to `terms.tsv`; only plural and
+singular/plural drift checks are relaxed, and capitalization-only variants
+are accepted. The checklist in `SKILL.md` is for human-judged quality.
+`tests/run.sh` keeps the checker honest.
 
 ```bash
 scripts/preflight.sh

@@ -167,6 +167,24 @@ the PDF shows missing-glyph boxes.
    directory; `build-pdf.sh` `cd`s there.
 4. Latin fallback for `pre`/`code`: DejaVu Sans Mono or Liberation Mono.
 
+## Typography roles and visible links
+
+Match the source's hierarchy of roles, not its proprietary font files.
+Use Vazirmatn for Persian body copy; set headings apart by size and weight,
+captions or callouts by a modest size/style change, and code in a visibly
+boxed LTR monospaced block. The HTML and TeX starter templates demonstrate
+these roles. Do not render every element as undifferentiated body text.
+
+Keep descriptive links clickable and print the destination beside them.
+HTML:
+`<a class="print-url" href="https://example.org">Example site</a>`.
+XeLaTeX: `\href{https://example.org}{Example site}
+(\url{https://example.org})`. Omit the repeated destination when the link
+label itself is already the full URL. Long URLs must wrap cleanly without
+breaking bidi isolation. In HTML, add `class="print-url"` to descriptive
+external links so the template prints their target; in TeX, add the `\url`
+beside the linked label.
+
 ## Chromium
 
 ```bash

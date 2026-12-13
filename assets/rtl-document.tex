@@ -47,6 +47,9 @@
   \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.90]{DejaVu Sans Mono}}{%
     \setmonofont[Scale=0.90]{Liberation Mono}}}
 
+% Typography roles: Vazirmatn body, heading size/weight hierarchy, and
+% monospaced framed code listings.
+
 \newcommand{\en}[1]{\lr{#1}}
 
 % \lr and \en reach hyperref bookmarks from \section and \caption and break
@@ -83,6 +86,9 @@
 # listing
 \end{Verbatim}
 \end{latin}
+
+% For a descriptive link whose destination must also print visibly:
+% \href{https://example.org}{Example site} (\url{https://example.org})
 
 % Figures: the source files, unmirrored, in source order. Wrap in LTR so
 % xepersian cannot invert or paint the artwork black. Flatten PNG alpha

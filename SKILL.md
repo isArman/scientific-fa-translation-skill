@@ -46,7 +46,9 @@ Override only when the user says so.
 | Dates | Source calendar and format, one isolate. No Jalali conversion unless asked. |
 | Figures/tables | `شکل 3`, `جدول 2` — label translated, number unchanged |
 | Images | Same pixels as the **artwork** on the source page (diagram, screenshot, photo), not the whole page. Flatten alpha. `dir="ltr"` / `LTR`, centered (`margin-inline: auto`). Never mirror, redraw, drop, or ship a pdfimages negative. Never embed a full source page (headers, body text, page numbers, English caption) as a figure — crop to the artwork with `scripts/crop-source-figures.py`. |
-| Code blocks | Always LTR and left-aligned |
+| Typography | Preserve the source's typographic roles with distinct target styles, not necessarily its exact fonts. Use Vazirmatn for Persian body text by default; distinguish headings by size/weight and code by monospaced font and a visible block style. |
+| Code blocks | Always LTR and left-aligned, monospaced, and visually distinct from prose |
+| Links | Keep descriptive links clickable and show their full URL beside the label in print; do not duplicate a URL that is already the visible label. |
 | Abstract/footnotes | Translate |
 | Bibliography | Do not translate (authors, titles, journals, DOIs, URLs) |
 | Ambiguity | Claim-changing ambiguity blocks and is asked; the rest is queued (`references/long-documents.md`) |
@@ -82,7 +84,10 @@ Override only when the user says so.
    with the job) **before** drafting — keep-English rows must include
    `forbidden_fa`; add `concept` / `status` / `deprecated` when synonyms
    exist. Show close calls to the user first. Lint always with
-   `--terms terms.tsv`.
+   `--terms terms.tsv`. If the user explicitly wants technical terms and
+   proper names in their exact source form, including English plurals,
+   add `# english_forms: preserve-source` to `terms.tsv`; see
+   `references/terminology.md`.
 4. **Read** `references/scientific-style.md` (Canonical manner,
    collocations, genre tone, `fluency-gold.md`) and
    `references/rtl-bidi.md`. For anything past ~15 pages also
@@ -108,7 +113,12 @@ Override only when the user says so.
    PDF. **Copy-paste:** Chrome/Edge built-in PDF viewers often paste
    reversed Persian from both engines — tell the user to open the PDF in
    Evince, Okular, Adobe Reader, or Firefox, or to use the `.txt`
-   sidecar. Look at the rasterised pages. Run the judgement checklist
+   sidecar. For a chapter or requested page range, inspect a contact sheet
+   of every PDF page, then zoom pages with code, figures, links, or dense
+   layout. Check that the TXT sidecar includes the full requested text
+   and visible links. Do not call the job complete until the entire
+   requested range is translated and both deliverables are built and
+   reviewed. Run the judgement checklist
    below. For formal review of a finished PDF, use the Mossop-style
    layers in `references/review.md` (including the hedge
    back-translation spot-check).
@@ -153,7 +163,9 @@ Full rules: `references/scientific-style.md`. UTF-8; `ک` not `ك`, `ی` not
 `،` `؛` `؟` `«»`. Clear فارسی معیار, judged by the ensemble fluency
 reader (not a word-list grep). Letters, ZWNJ on the listed verbs and
 plurals, Western digits, Latin punct, and unisolated number clusters are
-machine-checked.
+machine-checked. English `-s` plurals are rejected by default; the explicit
+`english_forms: preserve-source` setting relaxes the plural and
+singular/plural drift checks, and accepts capitalization-only variants.
 
 ## RTL
 
@@ -199,8 +211,8 @@ page count, and the engine used.
 --manifest manifest.txt --strict` must exit 0. It covers orthography
 (`ک`/`ی`, نیم‌فاصله on listed verbs/plurals,
 Western digits, Persian punctuation), forbidden calques at that level,
-half-translated noun phrases, English `-s` plurals of kept terms, leftover
-Latin ezafe (`Goی`), split
+half-translated noun phrases, English `-s` plurals of kept terms by
+default, leftover Latin ezafe (`Goی`), split
 isolates, un-isolated Latin runs, un-isolated number clusters (ranges and
 dates reverse on an RTL page), listing direction, mirrored artwork,
 missing images, figure direction, full-page figure rasters, and terminology drift inside isolates.

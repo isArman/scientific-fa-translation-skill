@@ -16,12 +16,17 @@ judgement in `references/ensemble.md`, not a pattern list here.
 `--pairs FILE` is added on top of `references/term-pairs.tsv`, never a
 replacement. `--terms FILE` reads a job `terms.tsv` (concept-oriented:
 required `source/output/step/count/forbidden_fa`, optional
-`concept/status/admitted/deprecated`). Keep-English rows must name a
+`concept/status/admitted/deprecated`). The comment
+`# english_forms: preserve-source` opts into source-exact English inflection.
+Keep-English rows must name a
 `forbidden_fa` calque; an empty calque column is an error, not a skip.
 Pipe-separated `deprecated` forms are also forbidden. `--strict`
 requires `--terms` and `--manifest` (or `terms.tsv` / `manifest.txt`
 next to the source). English `-s` plurals of kept terms (`services`,
-`APIs`) fail; the stem plus ها after the isolate is the surviving form.
+`APIs`) fail by default; the stem plus ها after the isolate is the
+surviving form. In `preserve-source` mode, only the plural and
+singular/plural drift checks are relaxed; capitalization-only variants are
+treated as the same term.
 
 Exit codes: 0 clean, 1 findings at error level, 2 usage error.
 
@@ -354,7 +359,9 @@ def load_pairs(paths: list[Path], level: str
     return [(en, fa, "universal") for en, fa in DEFAULT_PAIRS]
 
 
-def load_terms_pairs(path: Path) -> tuple[list[tuple[str, str, str]], list[str]]:
+def load_terms_pairs(
+        path: Path
+) -> tuple[list[tuple[str, str, str]], list[str], bool]:
     """Keep-English rows from a job terms.tsv.
 
     Required columns: source, output, step, count, forbidden_fa.
@@ -366,14 +373,28 @@ def load_terms_pairs(path: Path) -> tuple[list[tuple[str, str, str]], list[str]]
     """
     rows: list[tuple[str, str, str]] = []
     errors: list[str] = []
+    preserve_source_forms = False
     if not path.is_file():
-        return rows, [f"no such file: {path}"]
+        return rows, [f"no such file: {path}"], preserve_source_forms
     seen: set[tuple[str, str]] = set()
     header_cols: list[str] | None = None
     for lineno, raw in enumerate(
             path.read_text(encoding="utf-8").splitlines(), start=1):
         line = raw.strip()
-        if not line or line.startswith("#"):
+        if not line:
+            continue
+        if line.startswith("#"):
+            setting = re.fullmatch(
+                r"#\s*english_forms\s*:\s*([\w-]+)\s*", line,
+                flags=re.IGNORECASE)
+            if setting:
+                value = setting.group(1).lower()
+                if value == "preserve-source":
+                    preserve_source_forms = True
+                else:
+                    errors.append(
+                        f"{path}:{lineno}: unknown english_forms mode "
+                        f"{value!r}; expected preserve-source")
             continue
         parts = [p.strip() for p in line.split("\t")]
         if not parts:
@@ -409,7 +430,7 @@ def load_terms_pairs(path: Path) -> tuple[list[tuple[str, str, str]], list[str]]
                 continue
             seen.add(key)
             rows.append((en, form, "job"))
-    return rows, errors
+    return rows, errors, preserve_source_forms
 
 
 def _sidecar(files: list[Path], name: str) -> Path | None:
@@ -436,7 +457,8 @@ def _joiner_gap(gap: str) -> bool:
 
 
 def check(src: Source, pairs: list[tuple[str, str, str]],
-          manifest: list[str] | None) -> list[Finding]:
+          manifest: list[str] | None,
+          preserve_source_forms: bool = False) -> list[Finding]:
     out: list[Finding] = []
     text = src.text
 
@@ -521,7 +543,7 @@ def check(src: Source, pairs: list[tuple[str, str, str]],
         for token in re.finditer(r"[A-Za-z]+", body):
             word = token.group(0)
             stem = english_plural_stem(word)
-            if stem is None:
+            if stem is None or preserve_source_forms:
                 continue
             add(ERROR, "en-plural", pos,
                 f"English plural {word!r}; write the singular stem in the "
@@ -561,8 +583,13 @@ def check(src: Source, pairs: list[tuple[str, str, str]],
         term = " ".join(body.split())
         if not term or not re.search(r"[A-Za-z]", term):
             continue
-        key = re.sub(r"s$", "", term.lower())
-        if key in seen and seen[key] != term:
+        key = term.lower()
+        if not preserve_source_forms:
+            key = re.sub(r"s$", "", key)
+        differs = seen.get(key) != term
+        if preserve_source_forms and key in seen:
+            differs = seen[key].lower() != term.lower()
+        if key in seen and differs:
             add(ERROR, "terminology-drift", pos,
                 f"isolate {term!r} also appears as {seen[key]!r}; "
                 "use one English form per concept")
@@ -700,6 +727,7 @@ def main(argv: list[str]) -> int:
     if args.pairs is not None:
         pair_paths.append(args.pairs)
     pairs = load_pairs(pair_paths, args.level)
+    preserve_source_forms = False
     if args.terms is None:
         args.terms = _sidecar(args.files, "terms.tsv")
     if args.manifest is None:
@@ -716,7 +744,8 @@ def main(argv: list[str]) -> int:
         if not args.terms.is_file():
             print(f"check-fa: no such file: {args.terms}", file=sys.stderr)
             return 2
-        extra_pairs, terms_errors = load_terms_pairs(args.terms)
+        extra_pairs, terms_errors, preserve_source_forms = load_terms_pairs(
+            args.terms)
         if terms_errors:
             for err in terms_errors:
                 print(f"check-fa: terms-calque: {err}", file=sys.stderr)
@@ -746,7 +775,7 @@ def main(argv: list[str]) -> int:
                   file=sys.stderr)
             continue
         src = Source(path)
-        findings = check(src, pairs, manifest)
+        findings = check(src, pairs, manifest, preserve_source_forms)
         errors += sum(1 for f in findings if f.level == ERROR)
         warnings += sum(1 for f in findings if f.level == WARN)
 

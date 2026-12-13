@@ -72,6 +72,19 @@ strict_journal=(--level journal --strict --terms "$empty_terms"
 expect_clean "$fixtures/good.tex" "${strict_good[@]}"
 expect_clean "$fixtures/good.html" "${strict_good[@]}"
 expect_clean "$fixtures/journal.tex" "${strict_journal[@]}"
+expect_clean "$fixtures/exact-english-forms.html" \
+  --strict --terms "$fixtures/terms-preserve-source.tsv" \
+  --manifest "$empty_manifest"
+source_forms_out=$(python3 "$lint" "$fixtures/exact-english-forms.html" \
+  --terms "$empty_terms" --manifest "$empty_manifest" 2>&1) || true
+if grep -q en-plural <<<"$source_forms_out" \
+    && grep -q terminology-drift <<<"$source_forms_out"; then
+  echo "ok   default English-form policy still reports source plurals"
+else
+  echo "FAIL default English-form policy missed source plurals"
+  echo "$source_forms_out" | sed 's/^/    /'
+  fail=1
+fi
 
 # The shipped templates must not trigger errors. Placeholder TITLE sits in
 # an isolate (TeX) or in <title> (HTML).
