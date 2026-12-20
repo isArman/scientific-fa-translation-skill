@@ -36,11 +36,8 @@ Before drafting any body text:
    Do not write
    `glossary.local.md`. Do not append to `glossary.md`. `terms.tsv` is
    job memory and is discarded with the working tree.
-4. Show the user the rows that were close calls, announce **genre**
-   (`tutorial` / `reference` / `paper`), then translate with the
-   ensemble in `ensemble.md` (Composer and Grok draft; Luna judges
-   diffs; fluency reader flags unnatural Persian against
-   `fluency-gold.md`).
+4. Flag material terminology questions, announce genre and follow the
+   passes in `ensemble.md`.
 
 This step is the fix for the recorded `password` / گذرواژه drift: the body
 kept `password` while a caption used گذرواژه, because the decision was
@@ -72,7 +69,7 @@ because “the PDF outline is enough”; the printed page is the deliverable.
 Lint each part as it is finished, not at the end:
 
 ```bash
-scripts/check-fa.py parts/03-*.tex --level system-docs --terms terms.tsv --manifest manifest.txt --strict
+scripts/check-fa.py parts/03-*.tex --terms terms.tsv --manifest manifest.txt --strict
 ```
 
 A part that lints clean stays clean. A 174-page document linted once at the
@@ -124,13 +121,10 @@ part, look it up in `terms.tsv` first; that is what the file is for.
 
 ## Assembly and verification
 
-1. Lint every part, then the assembled document.
-2. Build with `scripts/build-pdf.sh doc.tex <slug> --verify`. It lints
-   first, runs `prepare-figures.py --check` when `figures/` exists, and
-   will not copy a PDF if lint, figure check, or `--verify` fail.
-   `--verify` fails closed: missing poppler tools, no embedded font, or
-   a raster that was not written. Compare page count to `inventory.md`
-   yourself; the script reports the count, it does not read the inventory.
+1. Check every section against the requested range and chosen format.
+2. For PDF output, use the publication commands in SKILL.md and compare
+   the rendered page count with the inventory. For other formats verify
+   the requested file directly and skip PDF-specific checks.
 3. For a chapter or page-range deliverable, inspect a contact sheet of
    every rendered page and zoom pages with code, figures, links, or dense
    layout. For a full book, inspect a contact sheet for every chapter and

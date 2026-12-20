@@ -1,23 +1,11 @@
 # Printable PDF output
 
-Cursor chat is **not** the RTL surface. Do not spend effort right-aligning
-the conversation. The deliverable is a printable PDF with maximum bidi
-precision.
+## Destination
 
-Read this file whenever the output is a paper, article, book, or the user
-asks for PDF / چاپ.
-
-## Destination (locked)
-
-```text
-/home/$USER/Documents/books/<slug>.pdf
-```
-
-That is `$HOME/Documents/books`; create it if needed. `<slug>` is a
-filesystem-safe stem from the source title (`attention-is-all-you-need`).
-Re-running the same document overwrites the same slug; a different work gets
-a different slug. Never leave the only copy in the workspace or `/tmp`.
-Working files live in the tree described in `source-ingest.md`.
+Use the publication command in SKILL.md. Pass the requested or workspace
+output directory with `--output-dir`. The standalone default is
+`$HOME/Documents/books`. Use a filename stem unique to this work.
+Keep the build source in a separate working directory.
 
 ## Preflight
 
@@ -145,7 +133,7 @@ source with `pdftotext -raw` (content-stream order). `--verify` fails a
 visual-order HTML PDF when XeLaTeX is installed — rebuild from the
 `.tex` (or pass `--allow-visual-order` for a draft). Every successful
 `build-pdf.sh` also writes
-`/home/$USER/Documents/books/<slug>.txt` via `pdftotext` + NFKC so the
+`<output-dir>/<slug>.txt` via `pdftotext` + NFKC so the
 user has a logical-order copy without fighting the viewer. Tell the user
 which viewer to use when they report reversed paste.
 
@@ -187,21 +175,7 @@ beside the linked label.
 
 ## Chromium
 
-```bash
-scripts/build-pdf.sh path/to/translation.html <slug>
-```
-
-Manual equivalent, with the flag that matters — without a virtual-time
-budget Chromium can print before webfonts finish loading:
-
-```bash
-mkdir -p /home/$USER/Documents/books
-chromium --headless=new --no-pdf-header-footer \
-  --virtual-time-budget=10000 \
-  --run-all-compositor-stages-before-draw \
-  --print-to-pdf="/home/$USER/Documents/books/<slug>.pdf" \
-  "file://$(realpath translation.html)"
-```
+Use the publication command with the HTML source.
 
 Try `chromium`, `chromium-browser`, `google-chrome`, `google-chrome-stable`.
 A4 comes from the template's `@page`. Do **not** pass `--disable-gpu`:
@@ -231,7 +205,7 @@ page count cannot be read, no font is embedded, a raster file was not
 written, or (when XeLaTeX is installed) an HTML-engine PDF is
 visual-order without `--allow-visual-order`. First, last, and (when there
 are more than two pages) a middle page are sampled. Do it every time. The
-script will not copy the PDF to `$HOME/Documents/books` until lint, figure
+script will not copy the PDF to the destination until lint, figure
 check, compile, and this verification have succeeded. On success it also
 writes `<slug>.txt` next to the PDF.
 
@@ -258,7 +232,7 @@ The full build is the source of truth. A “pages 1–20” or “this chapter�
 PDF is an extract of that file, not a second translation.
 
 ```bash
-scripts/extract-pdf-pages.py doc.pdf /home/$USER/Documents/books/<slug>-1-20.pdf 1-20
+scripts/extract-pdf-pages.py doc.pdf <output-dir>/<slug>-1-20.pdf 1-20
 ```
 
 Extract a **contiguous range in one call**. Looping `insert_pdf` (or

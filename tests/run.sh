@@ -209,10 +209,11 @@ else
   fail=1
 fi
 
+delivery=$(mktemp -d) || exit 1
+trap 'rm -rf -- "$delivery"' EXIT
 # prepare-figures.py: flatten alpha onto white so the print PDF matches the source.
 if python3 -c "import PIL.Image" 2>/dev/null; then
-  mkdir -p "$fixtures/figures"
-  alpha="$fixtures/figures/alpha.png"
+  alpha="$delivery/alpha.png"
   python3 - "$alpha" <<'PY'
 import struct, zlib, sys
 from pathlib import Path
@@ -248,7 +249,7 @@ PY
     echo "$check_out" | sed 's/^/    /'
     fail=1
   fi
-  python3 "$prep" "$alpha" >/tmp/prep.out 2>&1 || true
+  python3 "$prep" "$alpha" >"$delivery/prep.out" 2>&1 || true
   mode=$(python3 -c "from PIL import Image; print(Image.open('$alpha').mode)")
   if [[ $mode == RGB ]]; then
     echo "ok   prepare-figures flattened alpha to RGB"
@@ -264,12 +265,12 @@ fi
 # build-pdf.sh must not copy a PDF when lint fails.
 build="$here/../scripts/build-pdf.sh"
 build_rc=0
-build_out=$("$build" "$fixtures/nginx-calque.tex" lint-gate-must-not-write \
+build_out=$("$build" --output-dir "$delivery" "$fixtures/nginx-calque.tex" lint-gate-must-not-write \
   --terms "$fixtures/terms-nginx.tsv" \
   --manifest "$empty_manifest" 2>&1) || build_rc=$?
 if [[ $build_rc -ne 0 ]] && grep -q forbidden-fa <<<"$build_out" \
     && grep -q 'lint failed' <<<"$build_out" \
-    && [[ ! -f ${HOME}/Documents/books/lint-gate-must-not-write.pdf ]]; then
+    && [[ ! -f ${delivery}/lint-gate-must-not-write.pdf ]]; then
   echo "ok   build-pdf refuses a document that fails lint"
 else
   echo "FAIL build-pdf lint gate"
@@ -277,7 +278,7 @@ else
   fail=1
 fi
 missing_terms_rc=0
-missing_terms_out=$("$build" "$fixtures/nginx-calque.tex" \
+missing_terms_out=$("$build" --output-dir "$delivery" "$fixtures/nginx-calque.tex" \
   --manifest "$empty_manifest" 2>&1) || missing_terms_rc=$?
 if [[ $missing_terms_rc -ne 0 ]] && grep -q terms.tsv <<<"$missing_terms_out"; then
   echo "ok   build-pdf requires terms.tsv"
@@ -421,13 +422,13 @@ HTML
       && command -v kpsewhich >/dev/null 2>&1 \
       && kpsewhich xepersian.sty >/dev/null 2>&1; then
     refuse_rc=0
-    refuse_out=$("$build" "$vdir/doc.html" verify-must-refuse-html \
+    refuse_out=$("$build" --output-dir "$delivery" "$vdir/doc.html" verify-must-refuse-html \
       --engine chromium --verify \
       --terms "$vdir/terms.tsv" --manifest "$vdir/manifest.txt" 2>&1) \
       || refuse_rc=$?
     if [[ $refuse_rc -ne 0 ]] \
         && grep -q 'VERIFY FAIL' <<<"$refuse_out" \
-        && [[ ! -f ${HOME}/Documents/books/verify-must-refuse-html.pdf ]]; then
+        && [[ ! -f ${delivery}/verify-must-refuse-html.pdf ]]; then
       echo "ok   build-pdf --verify refuses HTML when XeLaTeX is present"
     else
       echo "FAIL build-pdf did not refuse HTML with XeLaTeX (rc=$refuse_rc)"
@@ -435,15 +436,15 @@ HTML
       fail=1
     fi
     allow_rc=0
-    allow_out=$("$build" "$vdir/doc.html" verify-allow-visual-ok \
+    allow_out=$("$build" --output-dir "$delivery" "$vdir/doc.html" verify-allow-visual-ok \
       --engine chromium --verify --allow-visual-order \
       --terms "$vdir/terms.tsv" --manifest "$vdir/manifest.txt" 2>&1) \
       || allow_rc=$?
     if [[ $allow_rc -eq 0 ]] \
-        && [[ -f ${HOME}/Documents/books/verify-allow-visual-ok.pdf ]] \
-        && [[ -f ${HOME}/Documents/books/verify-allow-visual-ok.txt ]]; then
+        && [[ -f ${delivery}/verify-allow-visual-ok.pdf ]] \
+        && [[ -f ${delivery}/verify-allow-visual-ok.txt ]]; then
       if grep -q 'تولید\|کنگره\|هزینه\|روش' \
-          "${HOME}/Documents/books/verify-allow-visual-ok.txt"; then
+          "${delivery}/verify-allow-visual-ok.txt"; then
         echo "ok   --allow-visual-order ships PDF + logical .txt sidecar"
       else
         echo "FAIL .txt sidecar missing expected Persian"
@@ -454,8 +455,8 @@ HTML
       echo "$allow_out" | sed 's/^/    /'
       fail=1
     fi
-    rm -f "${HOME}/Documents/books/verify-allow-visual-ok.pdf" \
-          "${HOME}/Documents/books/verify-allow-visual-ok.txt"
+    rm -f "${delivery}/verify-allow-visual-ok.pdf" \
+          "${delivery}/verify-allow-visual-ok.txt"
   else
     echo "skip HTML refuse/allow gates (no xelatex/xepersian)"
   fi
@@ -475,24 +476,73 @@ if command -v xelatex >/dev/null 2>&1 \
   cp "$empty_terms" "$xdir/terms.tsv"
   cp "$good_manifest" "$xdir/manifest.txt"
   x_rc=0
-  x_out=$("$build" "$xdir/doc.tex" verify-xelatex-ok \
+  x_out=$("$build" --output-dir "$delivery" "$xdir/doc.tex" verify-xelatex-ok \
     --verify --terms "$xdir/terms.tsv" --manifest "$xdir/manifest.txt" 2>&1) \
     || x_rc=$?
   if [[ $x_rc -eq 0 ]] \
-      && [[ -f ${HOME}/Documents/books/verify-xelatex-ok.pdf ]] \
-      && [[ -f ${HOME}/Documents/books/verify-xelatex-ok.txt ]] \
-      && grep -q 'کنگره' "${HOME}/Documents/books/verify-xelatex-ok.txt"; then
+      && [[ -f ${delivery}/verify-xelatex-ok.pdf ]] \
+      && [[ -f ${delivery}/verify-xelatex-ok.txt ]] \
+      && grep -q 'کنگره' "${delivery}/verify-xelatex-ok.txt"; then
     echo "ok   build-pdf XeLaTeX --verify ships PDF + .txt sidecar"
   else
     echo "FAIL build-pdf XeLaTeX verify (rc=$x_rc)"
     echo "$x_out" | sed 's/^/    /'
     fail=1
   fi
-  rm -f "${HOME}/Documents/books/verify-xelatex-ok.pdf" \
-        "${HOME}/Documents/books/verify-xelatex-ok.txt"
+  rm -f "${delivery}/verify-xelatex-ok.pdf" \
+        "${delivery}/verify-xelatex-ok.txt"
   rm -rf "$xdir"
 else
   echo "skip XeLaTeX verify gate (no xelatex/xepersian/pdftotext)"
+fi
+
+# Reuse the same terminology decision through lint and publication.
+printf '# level: journal\n' > "$delivery/terms.tsv"
+expect_clean "$fixtures/journal.tex" --terms "$delivery/terms.tsv" --strict --manifest "$empty_manifest"
+if python3 "$lint" "$fixtures/journal.tex" --level system-docs \
+    --terms "$delivery/terms.tsv" >"$delivery/conflict.log" 2>&1 ||
+    ! grep -q 'level mismatch' "$delivery/conflict.log"; then
+  echo "FAIL conflicting terminology levels"
+  fail=1
+else
+  echo "ok   conflicting terminology levels rejected"
+fi
+
+if command -v weasyprint >/dev/null && command -v pdftotext >/dev/null; then
+  cat > "$delivery/paper.html" <<'HTML'
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><title>آزمون</title>
+<style>body {font-family: Vazirmatn} pre {white-space: pre-wrap}</style>
+<p>این پیاده‌سازی ممکن است دقت را افزایش دهد.</p>
+</html>
+HTML
+  : > "$delivery/manifest.txt"
+  out="$delivery/custom path"
+  publish=("$build" "$delivery/paper.html" sample --output-dir "$out" --engine weasyprint)
+  if "${publish[@]}" --verify --allow-visual-order >"$delivery/build.log" 2>&1 &&
+      [[ -s $out/sample.pdf ]] && grep -q 'دقت' "$out/sample.txt"; then
+    echo "ok   journal PDF and Persian TXT in custom directory"
+    cp "$out/sample.pdf" "$delivery/old.pdf"
+    cp "$out/sample.txt" "$delivery/old.txt"
+    mkdir "$delivery/bin"
+    printf '#!/bin/sh\nprintf "  "\n' > "$delivery/bin/pdftotext"
+    chmod +x "$delivery/bin/pdftotext"
+    if PATH="$delivery/bin:$PATH" "${publish[@]}" >"$delivery/empty.log" 2>&1 ||
+        ! grep -q 'empty extraction' "$delivery/empty.log" ||
+        ! cmp "$out/sample.pdf" "$delivery/old.pdf" ||
+        ! cmp "$out/sample.txt" "$delivery/old.txt"; then
+      echo "FAIL empty extraction should preserve existing delivery"
+      fail=1
+    else
+      echo "ok   empty TXT blocks publication and preserves prior files"
+    fi
+  else
+    cat "$delivery/build.log"
+    echo "FAIL journal publication"
+    fail=1
+  fi
+else
+  echo "skip WeasyPrint publication (no weasyprint/pdftotext)"
 fi
 
 if [[ $fail -eq 0 ]]; then

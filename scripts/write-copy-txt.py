@@ -55,7 +55,11 @@ def main() -> int:
         print(f"write-copy-txt: not a file: {args.pdf}", file=sys.stderr)
         return 1
     out = args.out or args.pdf.with_suffix(".txt")
-    out.write_text(extract(args.pdf), encoding="utf-8")
+    text = extract(args.pdf)
+    if not text.strip():
+        print("write-copy-txt: empty extraction", file=sys.stderr)
+        return 1
+    out.write_text(text, encoding="utf-8")
     print(out)
     return 0
 
