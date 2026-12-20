@@ -10,26 +10,7 @@ put listings in a `latin` environment (see `assets/rtl-document.tex`).
 The HTML rules below apply to an explicit HTML ask or the Chromium /
 WeasyPrint print fallback (`assets/rtl-document.html`).
 
-Most of this file is machine-checked. Run
-`scripts/check-fa.py doc.tex --level <level> --terms terms.tsv --manifest manifest.txt --strict` before reading
-further — it reports un-isolated Latin runs, un-isolated number clusters,
-split clusters, RTL listings, mirrored artwork, English `-s` plurals of
-kept terms by default, and leftover Persian ezafe on English tokens. The
-`english_forms: preserve-source` terms-file setting opts into exact source
-inflection and relaxes the plural and singular/plural drift checks;
-the reading below is for the cases that need judgement.
-
-**Engine caveat.** WeasyPrint does not implement `unicode-bidi: isolate`
-and warns about it on every run. The `dir="ltr"` **attribute** is what
-actually does the work there; keep the CSS property as well for Chromium
-and browsers. See the measured cases in `pdf-output.md`.
-
-HTML engines also store Persian in **visual** order in the PDF text
-stream (XeLaTeX draws the same way). Evince/Okular/Adobe/Firefox usually
-copy in logical order; Chrome/Edge built-in viewers often reverse.
-`build-pdf.sh --verify` fails an HTML-engine PDF when XeLaTeX is
-installed unless `--allow-visual-order` is set, and always writes a
-`.txt` sidecar for copy-friendly text.
+Use SKILL.md for the lint command and `pdf-output.md` for engine limitations.
 
 ## Document root
 
@@ -284,13 +265,13 @@ Never reverse English letter order by hand. Never rewrite `(Adam)` as
 
 ## Self-check
 
-0. Run `scripts/check-fa.py --level <level> --terms terms.tsv --manifest manifest.txt --strict` on the source file
+0. Run `scripts/check-fa.py --terms terms.tsv --manifest manifest.txt --strict` on the source file
    and clear every error. Steps 1–6 are the part it cannot see.
 1. Open the HTML file or a rasterized PDF page, not the chat transcript
    and not `pdftotext` alone.
 2. Scan every English island: parentheses enclose the English, not the
    Persian.
-3. Sentence-final periods sit at the right edge of the Persian sentence.
+3. Final punctuation belongs to the Persian sentence outside the Latin isolate.
 4. Slash-, space-, or date-joined English still reads left-to-right
    (`OP_IF/OP_NOTIF`, `3.1 The OpenStack service`, `1.0.1 (2026-08-09)`).
 5. Code blocks are LTR, left-aligned, and optically identical to the

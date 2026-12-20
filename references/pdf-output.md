@@ -133,7 +133,7 @@ source with `pdftotext -raw` (content-stream order). `--verify` fails a
 visual-order HTML PDF when XeLaTeX is installed — rebuild from the
 `.tex` (or pass `--allow-visual-order` for a draft). Every successful
 `build-pdf.sh` also writes
-`<output-dir>/<slug>.txt` via `pdftotext` + NFKC so the
+`<output-dir>/<slug>.txt` via `pdftotext` + NFC with targeted Arabic presentation-form expansion so the
 user has a logical-order copy without fighting the viewer. Tell the user
 which viewer to use when they report reversed paste.
 
@@ -218,17 +218,16 @@ pdftoppm -png -r 110 -f 1 -l 2 out.pdf /tmp/check-p
 Then **look at the PNG**. Do not treat default `pdftotext` as visual
 truth on an RTL PDF; it reorders. Use `pdftotext -raw` only to check
 *extraction* order (`scripts/check-pdf-text-order.py`). What to look for
-on the raster is in `review.md`. Figures must match
+on the raster is in `quality-review.md`. Figures must match
 the **artwork** on the source page — a black rectangle is a failed extract
 or unflattened alpha; a whole English book page (header, body, folio) is
 a failed crop, not “the figure”.
 
-Digit smoke test, once per document: put `3.14` in a Persian sentence, build,
-rasterise, and confirm the glyphs are `3.14` and not `۳٫۱۴`.
+Check digit shapes using an existing number on a rendered page or a separate test page.
 
 ## Page ranges and file size
 
-The full build is the source of truth. A “pages 1–20” or “this chapter”
+For a slice of an already translated PDF use its target pagination. A “pages 1–20” or “this chapter”
 PDF is an extract of that file, not a second translation.
 
 ```bash
@@ -244,9 +243,3 @@ range and then `garbage=4` / deflate. Ghostscript
 
 Do not overwrite the full-book slug when the user asked for a slice;
 use `<slug>-1-20.pdf` or `<slug>-chapter-01.pdf`.
-
-## Chat after success
-
-One short message: what was translated, the absolute PDF path, the page
-count, the engine used, and any queued ambiguities. No chat RTL. Do not
-paste the article body into chat.

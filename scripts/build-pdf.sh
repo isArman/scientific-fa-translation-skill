@@ -3,7 +3,7 @@
 #
 #   build-pdf.sh <file.tex|file.html> [slug] [--verify] [--allow-visual-order]
 #                [--engine ENGINE]
-#                [--output-dir DIR] [--level system-docs|journal] [--terms FILE] [--manifest FILE]
+#                [--output-dir DIR] [--policy technical|balanced|source-exact] [--level system-docs|journal] [--terms FILE] [--manifest FILE]
 #
 # Lints with check-fa.py --strict before any engine runs, and will not copy
 # a PDF to Documents/books if lint, figure check, compile, or --verify fail.
@@ -28,7 +28,7 @@ usage() {
   echo "usage: build-pdf.sh <file.tex|file.html> [slug] [--verify]" \
        "[--allow-visual-order]" \
        "[--engine tex|chromium|weasyprint]" \
-       "[--output-dir DIR] [--level system-docs|journal] [--terms FILE] [--manifest FILE]" >&2
+       "[--output-dir DIR] [--policy technical|balanced|source-exact] [--level system-docs|journal] [--terms FILE] [--manifest FILE]" >&2
   exit 2
 }
 
@@ -41,6 +41,7 @@ allow_visual_order=0
 engine=""
 used_engine=""
 level_args=()
+policy_args=()
 dest_dir="${HOME}/Documents/books"
 terms=""
 manifest=""
@@ -51,6 +52,9 @@ while [[ $# -gt 0 ]]; do
     --engine)
       [[ $# -ge 2 ]] || usage
       engine=$2; shift 2 ;;
+    --policy)
+      [[ $# -ge 2 ]] || usage
+      policy_args=(--policy "$2"); shift 2 ;;
     --level)
       [[ $# -ge 2 ]] || usage
       level_args=(--level "$2"); shift 2 ;;
@@ -102,7 +106,7 @@ if [[ ! -f $manifest ]]; then
 fi
 
 python3 "$here/check-fa.py" "${src_dir}/${src_base}" \
-  "${level_args[@]}" --terms "$terms" --manifest "$manifest" --strict || {
+  "${level_args[@]}" "${policy_args[@]}" --terms "$terms" --manifest "$manifest" --strict || {
   log "lint failed; not writing ${dest}"
   exit 1
 }

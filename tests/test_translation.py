@@ -1,0 +1,135 @@
+"""Behavior checks for project terminology, inclusion, extraction and transfer."""
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+
+
+class LayoutTests(unittest.TestCase):
+    def test_links(self):
+        for file in [ROOT / "SKILL.md", ROOT / "README.md", *ROOT.glob("references/*.md")]:
+            text = file.read_text(encoding="utf-8")
+            for link in re.findall(r"\[[^\]\n]*\]\(([^)\s]+)\)", text):
+                if re.fullmatch(r"[\w./-]+(?:\.md|LICENSE)", link):
+                    self.assertTrue((file.parent / link).is_file(), (file, link))
+            for path in re.findall(r"(?:scripts|assets|references)/[\w.-]+\.(?:py|sh|html|tex|md|tsv)\b", text):
+                self.assertTrue((ROOT / path).is_file(), (file, path))
+
+
+class TranslationTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.job = Path(folder.name)
+        self.write("terms.tsv", "# policy: technical\nsource\toutput\nAPI\tAPI\n")
+        self.write("manifest.txt", "")
+
+    def write(self, name, data):
+        (self.job / name).write_text(data, encoding="utf-8")
+
+    def invoke(self, script, *args, status=0):
+        proc = subprocess.run([sys.executable, SCRIPTS / script, *args], cwd=self.job,
+                              text=True, capture_output=True)
+        self.assertEqual(proc.returncode, status, proc.stdout + proc.stderr)
+        return proc.stdout + proc.stderr
+
+    def lint(self, text, status=0):
+        self.write("doc.tex", "\\begin{document}\n" + text + "\n\\end{document}")
+        return self.invoke("check-fa.py", "doc.tex", "--strict", status=status)
+
+    def test_context(self):
+        self.lint("طناب را با یک گره محکم ببندید. خوشهٔ \\en{Kubernetes} را تنظیم کنید.")
+        self.write("terms.tsv", "source\toutput\tforbidden_fa\nnode\tnode\tگره")
+        self.assertIn("forbidden-fa", self.lint("هر گره فعال است.", 1))
+
+    def test_explicit_pairs(self):
+        self.write("pairs.tsv", "process\tفرایند\tproject\tall\n")
+        self.write("doc.tex", "فرایند آغاز شد.")
+        self.assertIn("forbidden-fa", self.invoke("check-fa.py", "doc.tex", "--pairs", "pairs.tsv", status=1))
+
+    def test_nested_inputs(self):
+        (self.job / "parts").mkdir()
+        self.write("parts/a.tex", "\\include{parts/b}\n")
+        self.write("parts/b.tex", "میشود.\n")
+        text = "% \\input{missing}\n\\input{parts/a}\n"
+        self.assertIn("parts/b.tex:1", self.lint(text, 1))
+        self.write("parts/b.tex", "\\input{doc}")
+        self.assertIn("recursive", self.lint(text, 2))
+        self.write("parts/b.tex", "\\input{missing}")
+        self.assertIn("missing", self.lint(text, 2))
+        self.write("parts/b.tex", "\\input{../outside}")
+        self.assertIn("expected a TeX source", self.lint(text, 2))
+
+    def test_legacy_exact_forms(self):
+        self.write("terms.tsv", "# english_forms: preserve-source\nsource\toutput\nAPI\tAPI\n")
+        self.compare("API", "api", 1)
+        self.compare("API", "API")
+
+    def test_global_manifest_and_consistency(self):
+        self.write("manifest.txt", "a.png\nb.png")
+        for stem in ("a", "b"):
+            (self.job / (stem + ".png")).touch()
+            self.write(stem + ".tex", r"\begin{LTR}\includegraphics{" + stem + r".png}\end{LTR}" + "\n")
+        self.lint(r"\input{a}\input{b}")
+        self.write("manifest.txt", "")
+        self.write("a.tex", "\\en{API} فعال است.\n")
+        self.write("b.tex", "\\en{Api} فعال است.\n")
+        self.assertIn("terminology-drift", self.lint(r"\input{a}\input{b}", 1))
+
+    def test_scientific_text(self):
+        extract = runpy.run_path(str(SCRIPTS / "write-copy-txt.py"))["extract"]
+        science = "x² H₂O 10⁻³ m² ½ µ ±"
+        with patch("subprocess.run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = "ﺳﻼﻡ\u200e " + science
+            self.assertEqual(extract("sample.pdf"), "سلام " + science)
+
+    def compare(self, source, target, status=0):
+        self.write("en.txt", source)
+        self.write("fa.txt", target)
+        return self.invoke("check-fidelity.py", "en.txt", "fa.txt", "--terms", "terms.tsv", status=status)
+
+    def test_quantities(self):
+        self.compare("Figure 2: −3.1 ms, 9%, 4.2.1 [12]", "شکل ۲، −۳٫۱ ms، ۹٪، 4.2.1 [12]")
+        for old, new in [("−3", "3"), ("2 ms", "2 s"), ("4.2.1", "4.2.2"),
+                         ("[12]", "[13]"), ("10%", "10"), ("Figure 1", "جدول 1"),
+                         ("$x^2$", "$x^3$"), ("H₂O", "H2O"), ("example_id", "example_Id"),
+                         ("https://a.org", "https://b.org"), ("\x60a()\x60", "\x60b()\x60")]:
+            with self.subTest(old=old):
+                self.compare(old, new, 1)
+
+    def test_bounds_and_order(self):
+        self.compare("From 3 to 5 ms", "از 3 تا 5 ms")
+        self.compare("From 3 to 5 ms", "از 5 تا 3 ms", 1)
+        self.compare("@@ a\nOne\n@@ b\nTwo", "@@ b\nدو\n@@ a\nیک", 1)
+
+    def test_policies(self):
+        self.write("terms.tsv", "# policy: balanced")
+        self.assertNotIn("term-review", self.lint("هر گره فعال است."))
+        self.invoke("check-fa.py", "doc.tex", "--policy", "technical", status=2)
+        self.write("terms.tsv", "# policy: source-exact")
+        self.lint(r"\en{APIs} فعال هستند.")
+        self.write("terms.tsv", "# policy: technical")
+        self.assertIn("en-plural", self.lint(r"\en{APIs} فعال هستند.", 1))
+
+    def test_locked_forms(self):
+        self.write("terms.tsv", "# policy: source-exact\nsource\toutput\nCache\tCache\n")
+        self.compare("The Cache accepts APIs.", "Cache از APIs پشتیبانی می‌کند.")
+        for word in ("cache", "Caches", "Cacheها", "حافظه"):
+            self.compare("The Cache accepts APIs.", word + " از APIs پشتیبانی می‌کند.", 1)
+
+    def test_sections(self):
+        self.compare("@@ a\nOne\n@@ b\nTwo", "@@ a\nیک", 1)
+        self.compare("@@ a\nOne", "@@ a\nیک\n@@ a\nیک", 2)
+        self.compare("@@ a\n1\n@@ b\n2", "@@ a\n2\n@@ b\n1", 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

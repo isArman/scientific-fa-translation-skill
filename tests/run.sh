@@ -93,38 +93,18 @@ expect_no_errors "$here/../assets/rtl-document.html"
 
 expect_checks "$fixtures/bad.tex" \
   arabic-letters eastern-digits zwnj-verb zwnj-plural latin-punct \
-  forbidden-fa half-translation fa-morphology en-plural split-isolate \
+  term-review half-translation fa-morphology en-plural split-isolate \
   unisolated-latin unisolated-number code-direction missing-image \
   bookmark-guard figure-direction full-page-figure
 
 expect_checks "$fixtures/bad.html" \
-  arabic-letters eastern-digits zwnj-verb forbidden-fa half-translation \
+  arabic-letters eastern-digits zwnj-verb term-review half-translation \
   fa-morphology en-plural split-isolate unisolated-latin unisolated-number \
   code-direction html-root mirrored-image missing-image print-css \
   figure-direction full-page-figure
 
-# Journal-correct field nouns must fail at the default system-docs level.
-journal_out=$(python3 "$lint" "$fixtures/journal.tex" 2>&1) || true
-if grep -q forbidden-fa <<<"$journal_out"; then
-  echo "ok   journal.tex reports forbidden-fa at system-docs"
-else
-  echo "FAIL journal.tex: expected forbidden-fa at system-docs"
-  echo "$journal_out" | sed 's/^/    /'
-  fail=1
-fi
-
-# --pairs must merge, not replace, the house list.
-extra=$(mktemp)
-printf 'english\tforbidden_fa\tscope\tlevels\nfoo\tبار\tuniversal\tall\n' >"$extra"
-merge_out=$(python3 "$lint" "$fixtures/journal.tex" --pairs "$extra" 2>&1) || true
-rm -f "$extra"
-if grep -q forbidden-fa <<<"$merge_out" && grep -q گره <<<"$merge_out"; then
-  echo "ok   --pairs merges house term-pairs.tsv"
-else
-  echo "FAIL --pairs dropped house rows"
-  echo "$merge_out" | sed 's/^/    /'
-  fail=1
-fi
+# Shared candidates must remain non-blocking, even under strict lint.
+expect_clean "$fixtures/journal.tex" --strict --terms "$empty_terms" --manifest "$empty_manifest"
 
 # --strict without a terms ledger (or sidecar) is a usage error.
 strict_rc=0
@@ -149,19 +129,7 @@ else
   fail=1
 fi
 
-# Keep-English rows with empty forbidden_fa fail closed, they are not skipped.
-inc_rc=0
-inc_out=$(python3 "$lint" "$fixtures/nginx-calque.tex" \
-  --terms "$fixtures/terms-incomplete.tsv" \
-  --manifest "$empty_manifest" 2>&1) || inc_rc=$?
-if [[ $inc_rc -eq 2 ]] && grep -q terms-calque <<<"$inc_out" \
-    && grep -q proxy_pass <<<"$inc_out"; then
-  echo "ok   keep-English row without forbidden_fa is terms-calque"
-else
-  echo "FAIL incomplete terms.tsv: expected terms-calque exit 2"
-  echo "$inc_out" | sed 's/^/    /'
-  fail=1
-fi
+expect_clean "$fixtures/nginx-calque.tex" --terms "$fixtures/terms-incomplete.tsv" --manifest "$empty_manifest"
 
 # --terms reads keep-English calques; Persian-output rows stay ignored.
 terms_out=$(python3 "$lint" "$fixtures/nginx-calque.tex" \
@@ -187,16 +155,6 @@ else
   echo "$dep_out" | sed 's/^/    /'
   fail=1
 fi
-house_out=$(python3 "$lint" "$fixtures/journal.tex" \
-  --terms "$fixtures/terms-nginx.tsv" 2>&1) || true
-if grep -q گره <<<"$house_out"; then
-  echo "ok   --terms keeps house term-pairs.tsv"
-else
-  echo "FAIL --terms dropped house rows"
-  echo "$house_out" | sed 's/^/    /'
-  fail=1
-fi
-
 # Manifest names that never appear in the translation are missing-image.
 man_out=$(python3 "$lint" "$fixtures/journal.tex" --level journal \
   --terms "$empty_terms" --manifest "$fixtures/manifest-missing.txt" \
@@ -544,6 +502,8 @@ HTML
 else
   echo "skip WeasyPrint publication (no weasyprint/pdftotext)"
 fi
+
+python3 "$here/test_translation.py" || fail=1
 
 if [[ $fail -eq 0 ]]; then
   echo "all tests passed"

@@ -13,7 +13,7 @@ work/<slug>/
   figures/           images copied or extracted from the source
   inventory.md       structure count, written during ingestion
   manifest.txt       one image basename per line
-  terms.tsv          concept decisions and terminology level
+  terms.tsv          concept decisions and terminology policy
   progress.md        section ledger (see long-documents.md)
   doc.tex / doc.html the translation being built
 ```
@@ -112,8 +112,8 @@ is a missing section. It costs a minute and it is the only way to answer
 «is anything missing?» at the end. Then:
 
 ```bash
-ls figures/ | sed 's/.*\///' > manifest.txt
-scripts/check-fa.py doc.tex --level <level> --terms terms.tsv --manifest manifest.txt --strict
+find figures -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.svg' -o -iname '*.pdf' -o -iname '*.webp' \) -exec basename {} \; > manifest.txt
+scripts/check-fa.py doc.tex --terms terms.tsv --manifest manifest.txt --strict
 ```
 
 The checker reports any manifest image that never made it into the
