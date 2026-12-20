@@ -6,81 +6,32 @@ here — `terminology.md` owns the keep-English split, and bidi is
 
 ## Register
 
-Locked default voice for every draft (override only if the user asks).
-Target: clear formal Persian a careful non-specialist can read straight
-through, with field terms kept English per `terminology.md`.
+Write formal, idiomatic فارسی معیار. Choose the verb that fits the subject
+and the action. A test can «نشان دهد» a result, a method can «امکان … را
+فراهم کند», and a process can «آغاز شود». A shorter verb can change the
+meaning. Avoid bureaucratic padding and spoken reductions.
 
-- Formal written Persian (`فارسی معیار`). No spoken reductions: not
-  `میشه`, `می‌خواد`, `چونکه` as a default, `اصلاً` as filler.
-- **Plain scholarly, not literary.** Prefer everyday verbs and short
-  clauses. When two accurate readings exist, take the one you would say
-  explaining the idea to a colleague — not the elevated synonym.
+### Readability pass
 
-  | Prefer | Avoid |
-  | --- | --- |
-  | می‌خواهد / می‌رسد / می‌دهد | تلاش می‌کند دسترسی یابد / برمی‌انگیزد / ارائه می‌کند |
-  | نشان بدهد / شروع می‌کند | ارائه کند / آغاز می‌کند |
-  | ولی / به‌جایش | اما … در عوض (when the soft pair reads finer) |
-  | می‌دهد / می‌دهند | فراهم می‌کند / فراهم می‌کنند |
-  | نگاه کنید | بنگرید، ملاحظه نمایید، ملاحظه فرمایید |
-  | لازم است | ایجاب می‌کند |
-  | مهم است | حائز اهمیت |
-  | باید گفت | لازم به ذکر است |
-  | ارزیابی می‌کنیم | انجام یک ارزیابی از |
-
-  Do **not** enforce this by grepping a fixed list. The fluency reader
-  in `ensemble.md` judges the whole sentence.
-- **Split long English sentences.** One English period may become two
-  Persian sentences (or a short clause after `؛`). Do not keep a
-  parenthesis-stuffed English mega-sentence as one Persian blob.
-- **Lead with a Persian frame, keep terms English.** Prefer «وقتی
-  `\en{client}` می‌خواهد به یک `\en{URI}` برسد…» or «وقتی مدل را
-  `\en{train}` می‌کنید…» over calqued order or Persianising the field
-  noun. Do not invent calques for job/subject terms of art — keep them
-  English. Ordinary dictionary words stay Persian (`terminology.md`).
-- **Avoid ugly Latin+Persian glue.** Prefer «یک `\en{URI}`» / «آن
-  `\en{API}`» / «یک `\en{tensor}`» over bare «`…`ای» when the sentence
-  allows. Never attach ezafe or ی to a Latin isolate (`Goی`, `URIی`).
-  Plurals are still `\en{Pod}ها`, `\en{tensor}ها`.
-- Prefer clear scientific prose over sentence-level calques. Do not copy
-  English *clause* order when it produces unreadable Persian.
-- Keep the author's epistemic stance. `may` / `might` / `suggest` /
-  `appear to` / `remain unknown` must not become certainty.
-- Do not add background, examples, or conclusions the source lacks.
-- Do not drop hedges, limitations, negative results, or sample-size
-  caveats to sound smoother.
-
-### Canonical manner (always)
-
-Default voice for every translator brief. Same claim, clearer wording.
-The skill is **not** tied to one product — subjects are whatever the
-book is about (web servers, libraries, databases, ML systems, compilers,
-protocol specs, papers, …). The paragraphs below only illustrate the
-*voice*.
-
-**Tutorial / system-docs (tooling):**
-
-> وقتی `\en{client}` می‌خواهد به یک `\en{URI}` برسد که یکی از این
-> خطاها را می‌دهد (مثلاً `\en{file}`ای که روی `\en{server}` نیست و
-> خطای `\en{404}` می‌گیرد)، برنامه باید صفحهٔ مربوط به آن کد خطا را
-> نشان بدهد. ولی `\en{error page}` را مستقیم برای `\en{client}`
-> نمی‌فرستد؛ به‌جایش با `\en{URI}` جدید یک `\en{request}` کاملاً تازه
-> شروع می‌کند.
-
-**Library / API docs:**
-
-> اگر آرگومان `\en{None}` باشد، تابع `\en{ValueError}` می‌دهد. برای
-> ادامه، `\en{batch}` را به `\en{DataLoader}` بدهید و یک `\en{epoch}`
-> `\en{train}` کنید.
-
-**Paper (hedged):**
-
-> این تفاوت ممکن است به اندازهٔ نمونه بستگی داشته باشد و هنوز
-> نمی‌توان `\en{causal effect}` را قطعی دانست.
-
-Reject drafts that sound like: برمی‌انگیزد، ارائه کند، آغاز می‌کند،
-سندی یا پرونده‌ای (when the source means a kept `file`), or one
-unbroken calqued sentence where the exemplar would have split.
+- Reconstruct the claim in Persian from who did what, under which
+  conditions, and with what degree of certainty. Put the main subject
+  close to its verb. Turn stacked nouns into clauses where this helps.
+- Move long asides to a separate sentence when they obscure the main
+  action. Keep a condition with its consequence. If several claims share
+  a condition or hedge, preserve its scope across the split.
+- Read adjacent sentences together. Name the referent when «آن»، «این»
+  or an omitted subject could point to two things. Use transitions only
+  for relations supported by the source. Keep a short connected sentence
+  intact when splitting would make the paragraph choppy.
+- Listen for repeated sentence endings across a paragraph. For example,
+  after «بررسی کردیم که آیا … یا خیر»، a later uncertainty can often read
+  «هنوز روشن نیست که آیا …». Keep the uncertainty explicit. Retain repeated
+  terms when synonyms would blur a distinction such as صحت versus دقت.
+- Read mixed-language phrases with the real terms visible. Keep names and
+  locked terms intact. Build a Persian sentence around them and avoid
+  attaching ی or ezafe to Latin text. For plurals follow terminology.md.
+- Use [fluency examples](fluency-gold.md) when a sentence still sounds
+  translated. Check the result against the source after rewriting.
 
 ### Genre → tone
 
@@ -89,9 +40,9 @@ rules; it only shifts connectors and density:
 
 | Genre | Tone |
 | --- | --- |
-| `tutorial` | Canonical manner as written: short clauses, `ولی` / `به‌جایش`, direct address OK when the source uses it |
+| `tutorial` | Short clauses and direct address when the source addresses the reader |
 | `reference` | Same plain verbs; fewer soft connectors; tighter, definition-like sentences |
-| `paper` | Same plain verbs; hedges preserved densely; slightly more nominal abstracts OK if the source is nominal — still split mega-sentences |
+| `paper` | State findings precisely and keep uncertainty attached to the relevant claim |
 
 ### Collocations (preferred patterns)
 
@@ -106,8 +57,8 @@ for software and scientific tooling prose (any stack — not one product):
 | call / invoke a `function` | `\en{function}` را صدا بزند / فراخوانی کند | مبادرت به فراخوانی تابع نماید |
 | train a `model` | `\en{model}` را `\en{train}` کند | مدل را تحت آموزش قرار دهد |
 | start / begin a `request` / job | `\en{request}` / کار را شروع کند | `\en{request}` را آغاز نماید |
-| access a `URI` / endpoint | به `\en{URI}` برسد / دسترسی پیدا کند | به `\en{URI}` نایل شود |
-| show / serve a page / result | نشان بدهد | ارائه کند |
+| access a `URI` / endpoint | به `\en{URI}` دسترسی پیدا کند | به `\en{URI}` نایل شود |
+| display a page / serve a page | صفحه را نمایش دهد / صفحه را بفرستد | treating display and transmission as the same action |
 | configure `X` | `\en{X}` را `\en{configure}` کند when the verb is kept; otherwise پیکربندی کند | اقدام به پیکربندی `X` نماید |
 
 ### Do not over-English
@@ -119,39 +70,12 @@ sense), write Persian. Fluency reader must FLAG spans that feel like
 English stuffed into Persian function words without a terminology
 reason.
 
-### Fluency pass
+### Voice and agency
 
-For documents use the fluency pass in `ensemble.md`. Gold standard is the Canonical
-manner above **and** the paragraphs in `fluency-gold.md`. The model
-decides whether the Persian matches that voice; the primary revises
-only flagged spans. Also fix the five EN→FA structure failures below
-when they show up. Do not use that pass to soften hedges or invent
-glosses.
-
-## Common EN→FA failures
-
-Faithfulness is the first rule, but these five patterns produce prose that
-is technically accurate and still unreadable.
-
-1. **English passive kept as Persian passive.** `The model was trained on…`
-   → «مدل روی … آموزش داده شد» is fine; a chain of three passives in one
-   sentence is not. Recast the middle one as active when the agent of the
-   sentence is obvious.
-2. **Ezafe chains.** More than three linked اضافه constructions
-   («بررسی نتایج ارزیابی کارایی سیستم») force the reader to re-parse.
-   Break the chain with a verb or a preposition.
-3. **Over-nominalisation.** English science nominalises freely; Persian
-   reads better with the verb restored. `perform an evaluation of` →
-   «ارزیابی می‌کنیم», not «انجام یک ارزیابی از».
-4. **Bidi-heavy sentences.** With this skill's terminology policy a
-   sentence can end up more English than Persian. Prefer a Persian
-   subject or preposition first. A sentence **may** start with an LTR
-   isolate when that isolate is the grammatical subject — a kept field
-   term (`Cloud provider`ها …, `CLI`ها …). If more than about half a
-   sentence is isolates, split it.
-5. **First person.** Keep the source's stance: `we trained` → «آموزش
-   دادیم», `it is assumed` → «فرض می‌شود». Do not promote an impersonal
-   source to first person or the reverse.
+Preserve first person and impersonal statements. «آموزش دادیم» and
+«آموزش داده شد» convey different information about the actor. Recast
+passive chains only when the source identifies who acted. Preserve
+negation, limitations and exceptions even when they complicate the prose.
 
 ## Orthography
 

@@ -1,85 +1,70 @@
-# Fluency gold paragraphs
+# Persian readability examples
 
-Regression targets for the Canonical manner in `scientific-style.md`.
-When changing register rules or the fluency-reader brief, re-read these
-and confirm a good draft still matches them. They are **voice examples
-across software/science genres**, not a product-specific style guide and
-not a checklist for `check-fa.py`.
+Use the relevant example to judge the flow of a passage. Keep actual
+English terms visible while reading. Apply the document's own terminology
+decisions. Inline code below represents a single LTR run.
 
-The skill applies to any scientific or technical book (especially
-software): libraries, databases, distributed systems, ML, compilers,
-protocol specs, papers. Infer jobs/subjects per source; do not assume
-nginx, Kubernetes, or any other stack.
+## G1 — Tutorial with an embedded example
 
-Placeholders use `\en{…}` as in print TeX. In fluency-reader prompts,
-strip isolates to `‹EN›`.
+> اگر `client` هنگام دسترسی به یک `URI` با یکی از این خطاها روبه‌رو شود،
+> برنامه باید صفحهٔ مربوط به همان خطا را نمایش دهد. برای مثال، اگر
+> `file` روی `server` نباشد، کد خطا `404` است.
+> برنامه `error page` را مستقیماً برای `client` نمی‌فرستد.
+> در عوض، برای `URI` جدید یک `request` تازه می‌فرستد.
 
-## G1 — Error handling (tutorial / system-docs)
+Keep the example outside the condition so the reader reaches the main verb early.
 
-> وقتی `\en{client}` می‌خواهد به یک `\en{URI}` برسد که یکی از این
-> خطاها را می‌دهد (مثلاً `\en{file}`ای که روی `\en{server}` نیست و
-> خطای `\en{404}` می‌گیرد)، برنامه باید صفحهٔ مربوط به آن کد خطا را
-> نشان بدهد. ولی `\en{error page}` را مستقیم برای `\en{client}`
-> نمی‌فرستد؛ به‌جایش با `\en{URI}` جدید یک `\en{request}` کاملاً تازه
-> شروع می‌کند.
+## G2 — API reference
 
-Reject: برمی‌انگیزد / ارائه کند / آغاز می‌کند / سندی یا پرونده‌ای /
-one unbroken calque of the English period.
+> اگر مقدار آرگومان `None` باشد، تابع خطای `ValueError` می‌دهد.
 
-## G2 — Library / API docs
+Keep the condition and result together. Use a short Persian noun to
+clarify what a code identifier denotes when the source supplies that role.
 
-> اگر آرگومان `\en{None}` باشد، تابع `\en{ValueError}` می‌دهد. برای
-> ادامه، `\en{batch}` را به `\en{DataLoader}` بدهید و یک `\en{epoch}`
-> `\en{train}` کنید.
+## G3 — Scientific uncertainty
 
-Reject: literary padding («مبادرت به آموزش مدل نمایید») or Persianising
-kept library terms.
+Source: The difference may depend on sample size. Whether the effect
+persists is still unknown.
 
-## G3 — Hedge preserved (paper)
+> این تفاوت ممکن است به اندازهٔ نمونه بستگی داشته باشد. هنوز مشخص نیست
+> که این اثر ماندگار است یا خیر.
 
-> این نتیجه ممکن است به اندازهٔ نمونه بستگی داشته باشد و هنوز
-> نمی‌توان `\en{causal effect}` را قطعی دانست.
+The first claim is tentative. The second leaves persistence unresolved.
 
-Reject: hardening to «ثابت می‌کند» or dropping «ممکن است».
+## G4 — A noun chain hiding the action
 
-## G4 — Job lexicon kept English (system-docs)
+Source: We evaluated how reducing sample size affected the accuracy of the estimates.
 
-> برای هر `\en{deployment}` یک `\en{replica}` جدا `\en{configure}`
-> کنید و `\en{request}`ها را از طریق `\en{Service}` بفرستید.
+Heavy: «ارزیابی تأثیر کاهش اندازهٔ نمونه بر دقت برآوردها را انجام دادیم.»
 
-Reject: استقرار / رونوشت as calques for those kept terms; also reject
-«اقدام به ارسال درخواست نمایید».
+> بررسی کردیم که با کاهش اندازهٔ نمونه، دقت برآوردها چه تغییری می‌کند.
 
-## G5 — Ordinary prose not over-Englished
+Keep the authors as actors. The source gives no direction of change.
 
-> امنیت را با محدود کردن دسترسی افزایش دهید؛ اگر فایل پیکربندی
-> موجود نباشد، فرایند متوقف می‌شود.
+## G5 — Ambiguous pronoun
 
-Here `security` is ordinary prose → امنیت. Keep `\en{file}` only when
-`terms.tsv` locks the tooling sense; otherwise Persian is fine — stay
-consistent with `terms.tsv`.
+Source: We compared the new method with the previous one. The new method
+was faster but less accurate.
 
-## G6 — Database / query reference
+Ambiguous: «روش جدید را با روش قبلی مقایسه کردیم. این روش سریع‌تر بود، اما دقت کمتری داشت.»
 
-> `\en{query}` را روی `\en{index}` اجرا کنید؛ اگر ردیفی نباشد،
-> `\en{NULL}` برمی‌گردد و در `\en{log}` نوشته می‌شود.
+> روش جدید را با روش قبلی مقایسه کردیم. روش جدید سریع‌تر بود، اما دقت کمتری داشت.
 
-Reject: mega-sentence calques; «مبادرت به اجرای پرس‌وجو نمایید».
+Repeat the noun when two possible antecedents compete. If the English
+itself is ambiguous, do not invent a referent.
 
-## G7 — Collocation: return / send / call
+## G6 — Shared condition
 
-> اگر کلید نباشد، `\en{404}` برمی‌گرداند. سپس یک `\en{request}` تازه
-> می‌فرستد و `\en{callback}` را صدا می‌زند.
+Source: At low temperatures, the reaction slows down and may stop entirely.
 
-Reject: «مبادرت به بازگرداندن ۴۰۴ می‌کند» / «درخواست را ارسال می‌نماید».
+> در دماهای پایین، سرعت واکنش کم می‌شود و ممکن است واکنش کاملاً متوقف شود.
 
-## How to use
+The temperature condition governs both results. Only the second is uncertain.
 
-1. Fluency reader brief points here as the gold standard beside Canonical
-   manner.
-2. After a register/ensemble edit, score a draft of G1–G3 (or the
-   bake-off span) and expect `OK` on gold-like prose.
-3. Pick the gold id that matches the book's genre; do not force web-server
-   wording onto an ML or database text.
-4. Do not paste this whole file into every translator prompt — only the
-   relevant gold id when calibrating.
+## G7 — Reference with locked technical names
+
+> اگر کلید پیدا نشود، تابع کد `404` را برمی‌گرداند.
+> سپس یک `request` تازه می‌فرستد و `callback` را فراخوانی می‌کند.
+
+Use a shared subject where the actor is clear. Follow the source for
+whether subsequent actions are conditional.

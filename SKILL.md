@@ -47,8 +47,10 @@ digits and preserve the original calendar, precision, units and dates.
 Translate from the supplied source. Compare the draft with the original for
 omissions, additions, negation, numerical details, causal claims and hedges
 such as “may” or “suggest”. Ask about unresolved ambiguity that changes a
-claim. Flag lesser uncertainties together when relevant. Read the Persian
-on its own for fluency, then recheck revised passages against the source.
+claim. Flag lesser uncertainties together when relevant. Even for short excerpts,
+read the Persian alone before delivery. If the reader must backtrack to
+identify the action, referent or condition, rewrite the sentence in context.
+Check the revised paragraph against the source for meaning and scope.
 For substantial work or difficult passages use [review passes](references/ensemble.md).
 
 ## Document preparation
