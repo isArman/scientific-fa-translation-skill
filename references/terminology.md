@@ -14,6 +14,9 @@ manuals, database guides, ML texts, compilers, papers, web-server books,
 …). Counts are not fixed — choose how many of each the source needs. Do
 not look up a pack name, and do not write terms into `glossary.md`.
 
+For quick inline work, apply the language decisions mentally. Ledger and
+announcement instructions below apply to document workflows.
+
 ## Level
 
 Two levels, because a sysadmin install guide and a journal paper cannot take
@@ -77,7 +80,10 @@ word dump (ISO 704 / ISO 12616 practice, simplified for one job):
 | `admitted` | no | Pipe-separated alternate OK forms |
 | `deprecated` | no | Pipe-separated extra forms to avoid (checker also forbids these) |
 
-Optional file-level metadata may precede the TSV header:
+Record the selected level as `# level: journal` or `# level: system-docs`
+before the header. The checker and builder read this line and reject a
+conflicting explicit level. Legacy files default to system-docs unless
+overridden with `--level`. Optional additional metadata:
 
 ```text
 # english_forms: preserve-source
@@ -252,7 +258,7 @@ levels. The checker reads the whole file. Add a row there in the same
 commit as any new Keep-English note in `glossary.md`, then confirm with:
 
 ```bash
-scripts/check-fa.py path/to/doc.tex --level system-docs --terms terms.tsv --manifest manifest.txt --strict
+scripts/check-fa.py path/to/doc.tex --terms terms.tsv --manifest manifest.txt --strict
 ```
 
 House `system-docs` rows today: `node`, `deployment`, `configuration`,

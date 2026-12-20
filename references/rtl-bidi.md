@@ -5,10 +5,6 @@ English terms, digits, math, and URLs are LTR. The Unicode Bidirectional
 Algorithm will misplace punctuation and parentheses unless every LTR run
 is isolated.
 
-**Cursor chat is not the RTL surface.** Do not right-align the
-conversation. For papers, articles, and books the deliverable is a
-PDF (`references/pdf-output.md`) with maximum bidi precision.
-
 When the print engine is XeLaTeX, isolate with `\lr{…}` / `\en{…}` and
 put listings in a `latin` environment (see `assets/rtl-document.tex`).
 The HTML rules below apply to an explicit HTML ask or the Chromium /

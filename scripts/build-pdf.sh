@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Compile a Persian print document and copy the PDF to $HOME/Documents/books.
+# Compile a Persian print document and publish the PDF and TXT in the selected directory.
 #
 #   build-pdf.sh <file.tex|file.html> [slug] [--verify] [--allow-visual-order]
 #                [--engine ENGINE]
-#                [--level system-docs|journal] [--terms FILE] [--manifest FILE]
+#                [--output-dir DIR] [--level system-docs|journal] [--terms FILE] [--manifest FILE]
 #
 # Lints with check-fa.py --strict before any engine runs, and will not copy
 # a PDF to Documents/books if lint, figure check, compile, or --verify fail.
@@ -28,7 +28,7 @@ usage() {
   echo "usage: build-pdf.sh <file.tex|file.html> [slug] [--verify]" \
        "[--allow-visual-order]" \
        "[--engine tex|chromium|weasyprint]" \
-       "[--level system-docs|journal] [--terms FILE] [--manifest FILE]" >&2
+       "[--output-dir DIR] [--level system-docs|journal] [--terms FILE] [--manifest FILE]" >&2
   exit 2
 }
 
@@ -40,7 +40,8 @@ verify=0
 allow_visual_order=0
 engine=""
 used_engine=""
-level=system-docs
+level_args=()
+dest_dir="${HOME}/Documents/books"
 terms=""
 manifest=""
 while [[ $# -gt 0 ]]; do
@@ -52,7 +53,10 @@ while [[ $# -gt 0 ]]; do
       engine=$2; shift 2 ;;
     --level)
       [[ $# -ge 2 ]] || usage
-      level=$2; shift 2 ;;
+      level_args=(--level "$2"); shift 2 ;;
+    --output-dir)
+      [[ $# -ge 2 && -n $2 ]] || usage
+      dest_dir=$2; shift 2 ;;
     --terms)
       [[ $# -ge 2 ]] || usage
       terms=$2; shift 2 ;;
@@ -71,9 +75,8 @@ if [[ ! -f $src ]]; then
   echo "build-pdf.sh: not a file: $src" >&2
   exit 1
 fi
-if [[ $level != system-docs && $level != journal ]]; then
-  echo "build-pdf.sh: --level must be system-docs or journal" >&2
-  exit 2
+if [[ $dest_dir != /* ]]; then
+  dest_dir="$PWD/$dest_dir"
 fi
 
 src_dir=$(cd "$(dirname "$src")" && pwd)
@@ -81,7 +84,7 @@ src_base=$(basename "$src")
 ext=${src_base##*.}
 stem_src=${src_base%.*}
 stem=${slug:-$stem_src}
-dest_dir="${HOME}/Documents/books"
+[[ -n $stem && $stem != */* ]] || usage
 dest="${dest_dir}/${stem}.pdf"
 local_pdf="${src_dir}/${stem_src}.pdf"
 [[ -n $terms ]] || terms="${src_dir}/terms.tsv"
@@ -99,7 +102,7 @@ if [[ ! -f $manifest ]]; then
 fi
 
 python3 "$here/check-fa.py" "${src_dir}/${src_base}" \
-  --level "$level" --terms "$terms" --manifest "$manifest" --strict || {
+  "${level_args[@]}" --terms "$terms" --manifest "$manifest" --strict || {
   log "lint failed; not writing ${dest}"
   exit 1
 }
@@ -342,8 +345,8 @@ verify_pdf() {
 write_copy_txt() {
   local pdf=$1 txt=$2
   if ! command -v pdftotext >/dev/null 2>&1; then
-    log "no pdftotext; skipping copy-friendly .txt sidecar"
-    return 0
+    log "pdftotext required for TXT delivery"
+    return 1
   fi
   # Default pdftotext (not -raw) matches Evince-style bidi reconstruction.
   python3 "$here/write-copy-txt.py" "$pdf" "$txt" >/dev/null || {
@@ -402,8 +405,34 @@ if [[ $verify -eq 1 ]]; then
   verify_pdf "$local_pdf" || exit 1
 fi
 
-mkdir -p "$dest_dir"
-cp -f "$local_pdf" "$dest" || exit 1
-write_copy_txt "$local_pdf" "${dest_dir}/${stem}.txt" || true
+mkdir -p "$dest_dir" || exit 1
+stage=$(mktemp -d "$dest_dir/.translation.XXXXXXXX") || exit 1
+trap 'rm -rf -- "$stage"' EXIT
+cp "$local_pdf" "$stage/book.pdf" || exit 1
+write_copy_txt "$stage/book.pdf" "$stage/book.txt" || exit 1
 
+# Serialize publication and restore the old TXT if the PDF rename fails.
+txt="$dest_dir/$stem.txt"
+exec 9< "$dest_dir" || exit 1
+if command -v flock >/dev/null; then
+  flock -x 9 || exit 1
+fi
+for target in "$dest" "$txt"; do
+  if [[ -L $target || ( -e $target && ! -f $target ) ]]; then
+    log "invalid output target: $target"
+    exit 1
+  fi
+done
+if [[ -f $txt ]]; then
+  cp -p "$txt" "$stage/previous.txt" || exit 1
+fi
+mv -f "$stage/book.txt" "$txt" || exit 1
+if ! mv -f "$stage/book.pdf" "$dest"; then
+  if [[ -f $stage/previous.txt ]]; then
+    mv -f "$stage/previous.txt" "$txt"
+  else
+    rm -f -- "$txt"
+  fi
+  exit 1
+fi
 echo "$dest"

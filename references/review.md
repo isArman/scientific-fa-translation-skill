@@ -1,10 +1,8 @@
 # Review mode
 
-Second entry point of this skill: judging an existing translation instead of
-producing one. Trigger it when the user asks whether the skill was applied
-correctly, asks for a review or ویرایش of a finished PDF, or hands back an
-output with highlights. Do not silently rewrite the document — review first,
-then offer the edit.
+Report issues and suggested repairs. Apply corrections when requested.
+For pasted text use only applicable layers, citing phrases or sentences.
+For missing source material, describe the limits on accuracy checks.
 
 ## Inputs
 
@@ -15,16 +13,12 @@ that the check was visual and therefore partial.
 
 ## Order of work
 
-Follow Mossop-style layers. Finish each layer before the next. Do not
-silently rewrite until the report is accepted.
+Use applicable Mossop-style layers.
 
 ### L0 — Mechanical (machine)
 
-Run the checker over every source file:
-
-```bash
-scripts/check-fa.py parts/*.tex --level system-docs --terms terms.tsv --manifest manifest.txt --strict
-```
+When print sources and ledgers are available, use the strict lint
+command in SKILL.md with the document’s terminology level.
 
 This settles orthography, forbidden / deprecated calques, half-translated
 noun phrases, split isolates, English `-s` plurals of kept terms by
@@ -56,9 +50,7 @@ term that appears both English and Persian.
 
 ### L3 — Language / fluency
 
-Run (or re-run) the fluency-reader brief in `ensemble.md` on running
-prose, scoring against Canonical manner and `fluency-gold.md` — default
-Grok when Composer wrote the text. Also flag over-English: Latin
+Read the Persian alone as described in `ensemble.md`. Also flag over-English: Latin
 isolates that are ordinary dictionary words, not terms of art. Glance at
 ezafe chains, over-nominalisation, and passive piles. Do not "fix"
 fluency by softening hedges.
@@ -86,8 +78,7 @@ body paragraph, the crop is wrong.
 ### L5 — Completeness
 
 Figure count against `manifest.txt`, section list against `inventory.md`,
-page count sanity, and the deliverable actually at
-`/home/$USER/Documents/books/<slug>.pdf`. For a book, the printed pages
+page count sanity, and the agreed delivery path. For a book, the printed pages
 must include `فهرست مطالب` matching the source contents — not only a PDF
 outline, and not omitted because it looked like chrome.
 

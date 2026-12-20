@@ -1,27 +1,22 @@
 # Getting the source in
 
-Every real invocation of this skill starts from a URL, not from pasted text,
-and the first thing that goes wrong is ingestion — a page times out, a PDF
-loses its figures, a multi-page guide is silently truncated. Do this before
-translating a single sentence.
+Use supplied files or pasted text directly. For URLs, fetch the requested
+material and check coverage. If access fails, request the missing source.
 
 ## Working tree
 
 One directory per job, outside the deliverable path:
 
 ```text
-/home/$USER/Documents/books/_work/<slug>/
+work/<slug>/
   source/            fetched originals, unmodified
   figures/           images copied or extracted from the source
   inventory.md       structure count, written during ingestion
   manifest.txt       one image basename per line
-   terms.tsv          long jobs only: source → form → step → count → calque
+  terms.tsv          concept decisions and terminology level
   progress.md        section ledger (see long-documents.md)
   doc.tex / doc.html the translation being built
 ```
-
-The PDF still lands at `/home/$USER/Documents/books/<slug>.pdf`. Working files are not
-the deliverable and never the only copy of anything.
 
 ## Fetching
 

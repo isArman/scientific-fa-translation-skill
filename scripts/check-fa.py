@@ -708,8 +708,8 @@ def main(argv: list[str]) -> int:
         description="Mechanical checks for scientific Persian output.")
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--level", choices=("system-docs", "journal"),
-                    default="system-docs",
-                    help="terminology.md level (default system-docs)")
+                    default=None,
+                    help="level from terms.tsv, otherwise system-docs")
     ap.add_argument("--pairs", type=Path, default=None,
                     help="extra TSV merged on top of term-pairs.tsv")
     ap.add_argument("--terms", type=Path, default=None,
@@ -726,7 +726,6 @@ def main(argv: list[str]) -> int:
     pair_paths = [house]
     if args.pairs is not None:
         pair_paths.append(args.pairs)
-    pairs = load_pairs(pair_paths, args.level)
     preserve_source_forms = False
     if args.terms is None:
         args.terms = _sidecar(args.files, "terms.tsv")
@@ -742,8 +741,21 @@ def main(argv: list[str]) -> int:
         return 2
     if args.terms is not None:
         if not args.terms.is_file():
-            print(f"check-fa: no such file: {args.terms}", file=sys.stderr)
-            return 2
+            ap.error(f"no such file: {args.terms}")
+        with args.terms.open(encoding="utf-8-sig") as ledger:
+            for line in ledger:
+                if line.strip() and not line.lstrip().startswith("#"):
+                    break
+                key, _, value = line.partition(":")
+                if key.strip() == "# level":
+                    level = value.strip()
+                    if level not in ("journal", "system-docs"):
+                        ap.error(f"invalid terminology level in {args.terms}: {level}")
+                    if args.level and args.level != level:
+                        ap.error(f"level mismatch: {args.level} vs {level} in {args.terms}")
+                    args.level = level
+    pairs = load_pairs(pair_paths, args.level or "system-docs")
+    if args.terms is not None:
         extra_pairs, terms_errors, preserve_source_forms = load_terms_pairs(
             args.terms)
         if terms_errors:

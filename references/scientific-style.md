@@ -121,9 +121,7 @@ reason.
 
 ### Fluency pass
 
-After terminology is locked in `terms.tsv` and a part is drafted and
-lint-clean, run the **fluency reader** step in `ensemble.md` (default
-Grok when Composer wrote the part). Gold standard is the Canonical
+For documents use the fluency pass in `ensemble.md`. Gold standard is the Canonical
 manner above **and** the paragraphs in `fluency-gold.md`. The model
 decides whether the Persian matches that voice; the primary revises
 only flagged spans. Also fix the five EN→FA structure failures below
