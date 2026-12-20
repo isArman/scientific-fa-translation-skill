@@ -83,7 +83,11 @@ def strip_html(text: str) -> str:
 
 def source_plain(path: Path, text: str | None = None) -> str:
     if text is None:
-        text = path.read_text(encoding="utf-8")
+        if path.suffix.lower() in {".tex", ".ltx"}:
+            from tex_sources import read_tex
+            text, _ = read_tex(path)
+        else:
+            text = path.read_text(encoding="utf-8")
     suffix = path.suffix.lower()
     if suffix in {".tex", ".ltx"}:
         return strip_tex(text)

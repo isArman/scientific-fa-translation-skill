@@ -1,32 +1,7 @@
 #!/usr/bin/env python3
-"""fa-lint: mechanical checks for scientific Persian translation output.
-
-Usage:
-    check-fa.py FILE [FILE ...] [--level system-docs|journal]
-                [--pairs FILE] [--terms FILE] [--strict] [--manifest FILE]
-
-Accepts `.tex` and `.html`/`.htm` sources. Every rule here is one of the
-mechanical items from the skill's quality checklist, so the checklist that
-stays in SKILL.md is only the part a machine cannot judge. Register
-fluency (does the Persian read like normal formal prose?) is a model
-judgement in `references/ensemble.md`, not a pattern list here.
-
-`--level journal` drops one-word field-noun bans (`گره`, `پیاده‌سازی`,
-`مجموعه داده`, …) so a paper that follows terminology.md does not fail.
-`--pairs FILE` is added on top of `references/term-pairs.tsv`, never a
-replacement. `--terms FILE` reads a job `terms.tsv` (concept-oriented:
-required `source/output/step/count/forbidden_fa`, optional
-`concept/status/admitted/deprecated`). The comment
-`# english_forms: preserve-source` opts into source-exact English inflection.
-Keep-English rows must name a
-`forbidden_fa` calque; an empty calque column is an error, not a skip.
-Pipe-separated `deprecated` forms are also forbidden. `--strict`
-requires `--terms` and `--manifest` (or `terms.tsv` / `manifest.txt`
-next to the source). English `-s` plurals of kept terms (`services`,
-`APIs`) fail by default; the stem plus ها after the isolate is the
-surviving form. In `preserve-source` mode, only the plural and
-singular/plural drift checks are relaxed; capitalization-only variants are
-treated as the same term.
+"""Lint Persian TeX and HTML. Project bans are errors. Shared lexical
+candidates are review notes and never block a build by themselves.
+See references/terminology.md for ledger metadata and CLI policies.
 
 Exit codes: 0 clean, 1 findings at error level, 2 usage error.
 
@@ -45,15 +20,15 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
+from tex_sources import read_tex
+
 ZWNJ = "\u200c"
 FA_RANGE = "\u0600-\u06ff\ufb50-\ufdff\ufe70-\ufeff"
 FA_CHAR = re.compile(f"[{FA_RANGE}]")
 
 ERROR, WARN = "error", "warn"
 
-# Persian head nouns that, immediately followed by a Latin run, mean the
-# source noun phrase was half-translated. Deliberately narrow: heads like
-# «الگوریتم Adam» and «معماری transformer» are correct and must not fire.
+# Context-dependent combinations for editorial review.
 HALF_TRANSLATION_HEADS = [
     "خوشه",
     "خوشه‌های",
@@ -130,18 +105,6 @@ def english_plural_stem(word: str) -> str | None:
     return None
 
 
-DEFAULT_PAIRS = [
-    ("node", "گره"),
-    ("deployment", "استقرار"),
-    ("configuration", "پیکربندی"),
-    ("implementation", "پیاده‌سازی"),
-    ("integration", "یکپارچه‌سازی"),
-    ("firewall", "دیوار آتش"),
-    ("encryption", "رمزنگاری"),
-    ("command", "فرمان"),
-]
-
-
 @dataclass
 class Finding:
     level: str
@@ -156,7 +119,11 @@ class Source:
 
     def __init__(self, path: Path):
         self.path = path
-        self.text = path.read_text(encoding="utf-8")
+        self.locations = []
+        if path.suffix.lower() == ".tex":
+            self.text, self.locations = read_tex(path)
+        else:
+            self.text = path.read_text(encoding="utf-8")
         self.kind = "tex" if path.suffix.lower() == ".tex" else "html"
         self.line_starts = [0] + [
             m.end() for m in re.finditer(r"\n", self.text)
@@ -354,23 +321,13 @@ def load_pairs(paths: list[Path], level: str
                 continue
             seen.add(key)
             rows.append((en, fa, scope))
-    if rows:
-        return rows
-    return [(en, fa, "universal") for en, fa in DEFAULT_PAIRS]
+    return rows
 
 
 def load_terms_pairs(
         path: Path
 ) -> tuple[list[tuple[str, str, str]], list[str], bool]:
-    """Keep-English rows from a job terms.tsv.
-
-    Required columns: source, output, step, count, forbidden_fa.
-    Optional trailing columns (ignored when absent): concept, status,
-    admitted, deprecated. A keep-English row (Latin in *output*) must
-    set *forbidden_fa*; otherwise this is a contract error, not a silent
-    skip. Forms listed in *deprecated* (pipe-separated) are also
-    forbidden. Persian-output rows (prose / chrome) are not calque pairs.
-    """
+    """Load optional concept-specific bans and legacy inflection metadata."""
     rows: list[tuple[str, str, str]] = []
     errors: list[str] = []
     preserve_source_forms = False
@@ -399,31 +356,29 @@ def load_terms_pairs(
         parts = [p.strip() for p in line.split("\t")]
         if not parts:
             continue
-        if parts[0] in ("source", "english"):
+        if parts[:2] in (["source", "output"], ["english", "output"]):
             header_cols = [c.lower() for c in parts]
             continue
         if len(parts) < 2:
             errors.append(f"{path}:{lineno}: need source and output columns")
             continue
         en, output = parts[0], parts[1]
-        if not re.search(r"[A-Za-z]", output):
+        if not en or not output:
+            errors.append(f"{path}:{lineno}: empty source or output")
             continue
 
         def col(name: str, index: int) -> str:
-            if header_cols and name in header_cols:
+            if header_cols:
+                if name not in header_cols:
+                    return ""
                 i = header_cols.index(name)
                 return parts[i] if i < len(parts) else ""
             return parts[index] if len(parts) > index else ""
 
         forbidden = col("forbidden_fa", 4)
-        if not forbidden:
-            errors.append(
-                f"{path}:{lineno}: keep-English {en!r} has empty "
-                "forbidden_fa (terms-calque)")
-            continue
         deprecated = col("deprecated", 8)
-        forms = [forbidden] + [
-            f.strip() for f in deprecated.split("|") if f.strip()]
+        forms = [f.strip() for f in (forbidden + "|" + deprecated).split("|")
+                 if f.strip()]
         for form in forms:
             key = (en, form)
             if key in seen:
@@ -514,20 +469,22 @@ def check(src: Source, pairs: list[tuple[str, str, str]],
     consumed: list[tuple[int, int]] = []
     for en, fa, scope in sorted(pairs, key=lambda r: -len(r[1])):
         for m in prose_finditer(fa_pattern(fa)):
-            if any(s < m.end() and m.start() < e for s, e in consumed):
+            if scope == "candidate" and any(s < m.end() and m.start() < e for s, e in consumed):
                 continue
             consumed.append((m.start(), m.end()))
-            add(ERROR, "forbidden-fa", m.start(),
-                f"{m.group(0)!r} is a calque of {en!r} ({scope}); "
-                f"keep {en!r} in an LTR isolate")
+            if scope == "candidate":
+                add("note", "term-review", m.start(),
+                    f"Check {m.group(0)!r} only if it denotes {en!r} in context")
+            else:
+                add(ERROR, "forbidden-fa", m.start(),
+                    f"{m.group(0)!r} is explicitly excluded for {en!r}")
 
     heads = "|".join(fa_pattern(h) for h in HALF_TRANSLATION_HEADS)
     latin_start = (r"(?:\\(?:lr|en|textenglish)\s*\{|<span[^>]*>|<bdi>|)"
                    r"\s*[A-Za-z]")
     for m in prose_finditer(rf"(?:{heads})\s*{latin_start}"):
-        add(ERROR, "half-translation", m.start(),
-            "Persian head noun in front of an English name; keep the whole "
-            "source noun phrase English in one isolate")
+        add("note", "half-translation", m.start(),
+            "Check whether the combination names a locked technical label")
 
     for m in live_finditer(
             rf"(?:\}}|</span>|</bdi>|[A-Za-z])(?!ها)(ی)"
@@ -688,7 +645,7 @@ def check(src: Source, pairs: list[tuple[str, str, str]],
         if not any(c.exists() for c in candidates):
             add(ERROR, "missing-image", pos,
                 f"image {ref!r} does not exist next to the source")
-        found.append(os.path.basename(ref))
+        found.extend(c.name for c in candidates if c.is_file())
 
     if manifest is not None:
         missing = [n for n in manifest if n not in found]
@@ -710,10 +667,11 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--level", choices=("system-docs", "journal"),
                     default=None,
                     help="level from terms.tsv, otherwise system-docs")
+    ap.add_argument("--policy", choices=("technical", "balanced", "source-exact"))
     ap.add_argument("--pairs", type=Path, default=None,
                     help="extra TSV merged on top of term-pairs.tsv")
     ap.add_argument("--terms", type=Path, default=None,
-                    help="job terms.tsv; keep-English rows need forbidden_fa")
+                    help="project terminology ledger")
     ap.add_argument("--manifest", type=Path,
                     help="file listing expected image basenames, one per line")
     ap.add_argument("--strict", action="store_true",
@@ -723,9 +681,7 @@ def main(argv: list[str]) -> int:
                     help="findings printed per check (default 40)")
     args = ap.parse_args(argv)
 
-    pair_paths = [house]
-    if args.pairs is not None:
-        pair_paths.append(args.pairs)
+    policy = args.policy
     preserve_source_forms = False
     if args.terms is None:
         args.terms = _sidecar(args.files, "terms.tsv")
@@ -754,7 +710,19 @@ def main(argv: list[str]) -> int:
                     if args.level and args.level != level:
                         ap.error(f"level mismatch: {args.level} vs {level} in {args.terms}")
                     args.level = level
-    pairs = load_pairs(pair_paths, args.level or "system-docs")
+                if key.strip() == "# policy":
+                    chosen = value.strip()
+                    if chosen not in ("technical", "balanced", "source-exact"):
+                        ap.error(f"unknown terminology policy: {chosen}")
+                    if policy and policy != chosen:
+                        ap.error("terminology policy mismatch")
+                    policy = chosen
+    level = args.level or "system-docs"
+    pairs = []
+    if args.pairs:
+        if not args.pairs.is_file():
+            ap.error(f"missing explicit pairs: {args.pairs}")
+        pairs = [(en, fa, "explicit") for en, fa, _ in load_pairs([args.pairs], level)]
     if args.terms is not None:
         extra_pairs, terms_errors, preserve_source_forms = load_terms_pairs(
             args.terms)
@@ -768,6 +736,13 @@ def main(argv: list[str]) -> int:
             if key not in seen:
                 pairs.append(row)
                 seen.add(key)
+    preserve_source_forms = preserve_source_forms or policy == "source-exact"
+    if policy is None:
+        policy = "balanced" if level == "journal" else "technical"
+    if policy != "balanced":
+        locked = {fa for _, fa, _ in pairs}
+        pairs.extend((en, fa, "candidate") for en, fa, _ in load_pairs([house], "system-docs")
+                     if fa not in locked)
     manifest = None
     if args.manifest is not None:
         if not args.manifest.is_file():
@@ -786,7 +761,10 @@ def main(argv: list[str]) -> int:
             print(f"check-fa: skipping {path} (expected .tex or .html)",
                   file=sys.stderr)
             continue
-        src = Source(path)
+        try:
+            src = Source(path)
+        except (ValueError, OSError, RecursionError) as exc:
+            ap.error(f"{path}: {exc}")
         findings = check(src, pairs, manifest, preserve_source_forms)
         errors += sum(1 for f in findings if f.level == ERROR)
         warnings += sum(1 for f in findings if f.level == WARN)
@@ -805,7 +783,10 @@ def main(argv: list[str]) -> int:
             head = group[0]
             print(f"   [{head.level}] {check_id} ({len(group)})")
             for f in group[:args.max]:
-                print(f"     {path}:{f.line}: {f.message}")
+                file, line = path, f.line
+                if 0 < line <= len(src.locations):
+                    file, line = src.locations[line - 1]
+                print(f"     {file}:{line}: {f.message}")
                 if f.excerpt:
                     print(f"       … {f.excerpt}")
             if len(group) > args.max:

@@ -30,13 +30,10 @@ meaning. Avoid bureaucratic padding and spoken reductions.
 - Read mixed-language phrases with the real terms visible. Keep names and
   locked terms intact. Build a Persian sentence around them and avoid
   attaching ی or ezafe to Latin text. For plurals follow terminology.md.
-- Use [fluency examples](fluency-gold.md) when a sentence still sounds
+- Use [fluency examples](examples.md) when a sentence still sounds
   translated. Check the result against the source after rewriting.
 
 ### Genre → tone
-
-Announce one genre with terminology. It does **not** change keep-English
-rules; it only shifts connectors and density:
 
 | Genre | Tone |
 | --- | --- |
@@ -44,31 +41,33 @@ rules; it only shifts connectors and density:
 | `reference` | Same plain verbs; fewer soft connectors; tighter, definition-like sentences |
 | `paper` | State findings precisely and keep uncertainty attached to the relevant claim |
 
-### Collocations (preferred patterns)
+### Persian syntax and editing
 
-Lock recurring verb+term patterns when both readings are accurate.
-Write close calls into `terms.tsv` `admitted` / notes if needed. Defaults
-for software and scientific tooling prose (any stack — not one product):
+- Put را after the complete definite object and before a following relative
+  clause where appropriate. «داده‌هایی را که گردآوری کردیم، بررسی کردیم.»
+  Avoid separating the object from را with a long aside.
+- Match agreement to meaning. Use plural agreement for multiple people.
+  For inanimate groups select natural collective or individual agreement
+  and keep the referent clear. Repeat a noun if a pronoun has two readings.
+- Use «خانهٔ»، «نتیجهٔ» and «داده‌های» consistently. Write «به‌کارگیری»،
+  «بررسی می‌شود»، «دقیق‌تر» with appropriate half-spaces. Keep independent
+  words separate. Avoid doubled plurals and needless plural markers after numerals.
+- Use Persian punctuation outside Latin runs, no space before a comma or
+  full stop and one after it. Preserve punctuation inside code and formulas.
+- Choose verbs by meaning. «امکان … را فراهم می‌کند» can express capability,
+  «نشان می‌دهد» a finding, and «برمی‌گرداند» a return value. Use «تنظیم کنید»
+  for an ordinary instruction and keep literal command names unchanged.
 
-| English pattern | Prefer | Avoid |
-| --- | --- | --- |
-| send / issue a `request` | `\en{request}` بفرستد / بدهد | درخواست را ارسال نماید |
-| return `404` / an error / raise | `\en{404}` / خطا بدهد / `\en{Exception}` بدهد | مبادرت به بازگرداندن خطا کند |
-| call / invoke a `function` | `\en{function}` را صدا بزند / فراخوانی کند | مبادرت به فراخوانی تابع نماید |
-| train a `model` | `\en{model}` را `\en{train}` کند | مدل را تحت آموزش قرار دهد |
-| start / begin a `request` / job | `\en{request}` / کار را شروع کند | `\en{request}` را آغاز نماید |
-| access a `URI` / endpoint | به `\en{URI}` دسترسی پیدا کند | به `\en{URI}` نایل شود |
-| display a page / serve a page | صفحه را نمایش دهد / صفحه را بفرستد | treating display and transmission as the same action |
-| configure `X` | `\en{X}` را `\en{configure}` کند when the verb is kept; otherwise پیکربندی کند | اقدام به پیکربندی `X` نماید |
-
-### Do not over-English
-
-Keep isolates for **terms of art**, not for ordinary dictionary words.
-If a Latin isolate is just a common noun the job/subject lexicon does
-not claim (`security` → امنیت, narrative `file` when not the tooling
-sense), write Persian. Fluency reader must FLAG spans that feel like
-English stuffed into Persian function words without a terminology
-reason.
+| Heavy wording | Possible edit in context |
+| --- | --- |
+| مورد استفاده قرار می‌گیرد | استفاده می‌شود |
+| این امکان را فراهم می‌آورد که | امکان … را فراهم می‌کند |
+| به منظور انجام | برای انجام |
+| از طریق استفاده از | با استفاده از |
+| اقدام به بررسی می‌کند | بررسی می‌کند |
+| دارای قابلیت … است | می‌تواند … |
+| در صورت عدم وجود | اگر … وجود نداشته باشد |
+| لازم به ذکر است که | Omit only if it adds no emphasis or information. |
 
 ### Voice and agency
 
@@ -94,9 +93,7 @@ negation, limitations and exceptions even when they complicate the prose.
 `scripts/check-fa.py` fails the build on the letters, ZWNJ verbs and
 plurals, Latin comma/semicolon/question mark, Eastern digits, and Arabic
 decimal separators in this section. Register fluency is a model
-judgement (`ensemble.md` fluency reader), not a pattern match. SI unit
-conversion, hedges, ezafe chains, and the rest of register beyond that
-pass are judgement — `review.md`.
+judgement. Use `quality-review.md` for the editorial checks.
 
 ## Dates and numerals
 
@@ -128,11 +125,8 @@ anything; a hand-typed number silently rots.
 
 ## Headings
 
-Generic labels take the Persian in `glossary.md`. A heading that *is* a
-named artifact or a technical label stays English in one isolate — `The
-OpenStack serviceها`, `Conceptual architecture`, `Host networking`, `Get
-started with OpenStack`. Do not Persianise the generic word and leave the
-name behind.
+Translate descriptive headings and captions. Preserve names and official
+labels per `terminology.md`. Use `glossary.md` for recurring structural labels.
 
 ## Figures
 
@@ -176,8 +170,7 @@ The translation must *show* the same figures the source shows.
 - A table that runs past one page needs `longtable` with a repeated
   header, not a manually split table. Real documents (port lists,
   requirement matrices) hit this constantly.
-- A caption that is a technical label stays English whole; only the
-  `جدول N.` prefix is Persian.
+- Preserve official labels within translated captions.
 
 ## Footnotes, quotes, and links
 

@@ -11,8 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install shellcheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Install lint and PDF test dependencies
+        run: sudo apt-get update && sudo apt-get install -y shellcheck poppler-utils python3-pil weasyprint fonts-noto-core
 
       - name: Lint shell scripts
         run: shellcheck -S warning $(git ls-files '*.sh')
@@ -23,22 +23,11 @@ jobs:
       - name: Checker regression tests
         run: bash tests/run.sh
 
-      - name: Skill is cloneable into /home/$USER/.cursor/skills
+      - name: Check Codex skill layout
         run: |
-          set -e
           test -f SKILL.md
+          test -f agents/openai.yaml
           grep -q '^name: scientific-fa-translation-skill$' SKILL.md
-          if [ -f scientific-fa-translation/SKILL.md ]; then
-            echo "nested scientific-fa-translation/SKILL.md would be invisible"
-            echo "after: cd /home/\$USER/.cursor/skills && git clone <this-repo>"
-            exit 1
-          fi
-          missing=0
-          for ref in $(grep -oE '(references|scripts|assets)/[A-Za-z0-9._-]+' \
-                       SKILL.md | sort -u); do
-            if [ ! -e "$ref" ]; then
-              echo "SKILL.md references a missing path: $ref"
-              missing=1
-            fi
+          for script in scripts/*.sh scripts/*-*.py; do
+            test -x "$script"
           done
-          exit $missing

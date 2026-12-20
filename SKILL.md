@@ -18,7 +18,7 @@ the installed skill, and keep working files in the job workspace.
 ## Choose a mode
 
 - **quick** — Return a translated sentence, paragraph or excerpt inline.
-  Apply the language checks below in memory. Skip announcements, files,
+  Apply the language checks below in memory. Skip terminology reports, files,
   preflight and builds unless the user requests a file.
 - **document** — Translate into the requested editable or non-PDF format.
   Preserve structure and use native formatting. For Markdown with inline
@@ -26,45 +26,37 @@ the installed skill, and keep working files in the job workspace.
   For HTML use `assets/rtl-document.html`. Deliver only the requested format.
 - **publication** — Use for PDF or print requests and complete documents
   with no format specified. Follow the document preparation and PDF steps below.
-- **review** — For an existing translation use [review.md](references/review.md).
+- **review** — For an existing translation use [quality review](references/quality-review.md).
   Report concrete issues and suggested corrections. Apply edits when requested.
   With only Persian text, limit conclusions to what can be assessed.
 
-For explicitly requested Persian-to-English translation, retain English
-technical names and use English layout.
-
 ## Language and accuracy
 
-Infer the audience, practices (jobs), subjects and genre from the source.
-Use `journal` for papers, theses and scientific reviews, `system-docs` for
-technical books, guides, specifications and runbooks. Follow the
-[terminology policy](references/terminology.md) for field terms, first
-mentions, inflection and source-exact forms. Keep identifiers intact.
-Write ordinary prose in natural formal فارسی معیار using the
-[scientific style guide](references/scientific-style.md). Use Western
-digits and preserve the original calendar, precision, units and dates.
+Choose vocabulary independently of document genre. Apply the
+[terminology policy](references/terminology.md). Default to `technical`
+with English specialist terms and natural Persian verbs. Use `balanced`
+for established Persian equivalents or `source-exact` for exact English
+forms. Keep identifiers intact. Use [Persian style](references/persian-style.md).
+Preserve the original precision, calendar, dates, units and symbols.
 
-Translate from the supplied source. Compare the draft with the original for
-omissions, additions, negation, numerical details, causal claims and hedges
-such as “may” or “suggest”. Ask about unresolved ambiguity that changes a
-claim. Flag lesser uncertainties together when relevant. Even for short excerpts,
-read the Persian alone before delivery. If the reader must backtrack to
-identify the action, referent or condition, rewrite the sentence in context.
-Check the revised paragraph against the source for meaning and scope.
-For substantial work or difficult passages use [review passes](references/ensemble.md).
+Follow [translation and verification](references/translation.md) in three
+passes. Draft by meaning across each paragraph, read the Persian alone
+for fluency and coherence, then compare the revised claims to the source.
+Resolve ambiguities that affect the science. Use the paired fidelity check
+for documents and [quality review](references/quality-review.md) for
+severity and scoring. Unresolved critical errors block approval.
 
 ## Document preparation
 
 - For files and URLs use [source ingestion](references/source-ingest.md).
   Inventory the requested range, including contents, abstract, notes,
   figures and tables. Preserve bibliography entries in their source language.
-  For jobs over roughly 15 pages use [long documents](references/long-documents.md)
+  For multi-section or recurring projects use [long documents](references/long-documents.md)
   for section tracking and resumption. Apply print steps only to PDF requests.
-- For substantial documents, announce level, jobs, subjects and genre and
-  record concept decisions before drafting. For print sources create
-  `terms.tsv` with a `# level: journal` or `# level: system-docs` line and
-  `manifest.txt` even when there are no figures. For exact English forms add
-  `# english_forms: preserve-source` when requested.
+- Use project-local `terms.tsv` for recurring decisions. For print sources
+  include a `# policy: technical`, `balanced` or `source-exact` setting and
+  create `manifest.txt` even for zero images. Keep decisions internal unless
+  the user asks for them or a material choice requires clarification.
 - Follow [RTL isolation](references/rtl-bidi.md) where supported. Isolate
   whole joined LTR runs, including dates, formulas, URLs and inline code.
   Keep listings monospaced, LTR and left-aligned. Translate captions and
@@ -79,18 +71,17 @@ Chromium or WeasyPrint when TeX is unavailable. Use Vazirmatn for body text,
 preserve heading hierarchy and show clickable URLs alongside descriptive
 links in print. Include the translated table of contents for books.
 
-Set `skill` to the skill directory, `level` to the selected policy, `slug` to
+Set `skill` to the skill directory, `slug` to
 a filename stem and `out` to the requested or workspace delivery directory.
-Run from the job directory, substituting doc.html for HTML. Lint each part
-during drafting and the assembled source before delivery.
+Run from the job directory, substituting doc.html for HTML. Lint the assembled
+source during drafting and before delivery.
 
 ```bash
-python3 "$skill/scripts/check-fa.py" doc.tex --level "$level" --terms terms.tsv --manifest manifest.txt --strict
-bash "$skill/scripts/build-pdf.sh" doc.tex "$slug" --level "$level" --terms terms.tsv --manifest manifest.txt --output-dir "$out" --verify
+python3 "$skill/scripts/check-fa.py" doc.tex --terms terms.tsv --manifest manifest.txt --strict
+bash "$skill/scripts/build-pdf.sh" doc.tex "$slug" --terms terms.tsv --manifest manifest.txt --output-dir "$out" --verify
 ```
 
 Inspect rendered pages for RTL punctuation, glyphs, code, figures and links.
 For chapters and page ranges review a contact sheet of every page and zoom
 dense layouts. Confirm complete requested coverage in the PDF and extracted
 TXT, including visible links. Report both paths, page count and engine.
-For reversed copy order in Chrome or Edge, recommend the TXT or Firefox.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write a logical-order plain-text sidecar next to a Persian PDF.
 
-Uses pdftotext (default bidi reconstruction, not -raw), then NFKC-folds
+Uses pdftotext (default bidi reconstruction, not -raw), then selectively expands
 Arabic presentation forms so editors get nominal letters. Strips bidi
 marks. Intended for users whose PDF viewer (often Chrome/Edge) pastes
 visual-order Persian.
@@ -41,7 +41,13 @@ def extract(pdf: Path) -> str:
         err = (proc.stderr or proc.stdout or "").strip()
         print(f"write-copy-txt: pdftotext failed: {err}", file=sys.stderr)
         sys.exit(1)
-    text = unicodedata.normalize("NFKC", proc.stdout or "")
+    # Compatibility folding across the whole line destroys powers and indices.
+    text = "".join(
+        unicodedata.normalize("NFKC", char)
+        if 0xFB50 <= ord(char) <= 0xFDFF or 0xFE70 <= ord(char) <= 0xFEFC
+        else char for char in proc.stdout or ""
+    )
+    text = unicodedata.normalize("NFC", text)
     return text.translate(_BIDI)
 
 
