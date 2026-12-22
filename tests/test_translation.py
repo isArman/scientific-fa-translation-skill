@@ -168,12 +168,39 @@ class TranslationTests(unittest.TestCase):
                    "print(json.dumps(dict(id=r['id'], issues=[])))")
         args = ("judge-review.py", "en", "fa", "out", "--adapter", sys.executable, "stub.py")
         self.invoke(*args)
+        self.invoke("check-fidelity.py", "en", "fa", "--hybrid-report", "live.json",
+                    "--judge-adapter", sys.executable, "stub.py")
+        self.assertEqual(json.loads((self.job / "live.json").read_text())["counts"]["clear"], 2)
         self.invoke("check-fidelity.py", "en", "fa", "--verdicts", "out")
         self.invoke(*args, status=2)
         self.write("stub.py", "print('{}')")
         self.invoke("judge-review.py", "en", "fa", "bad", "--adapter", sys.executable,
                     "stub.py", status=2)
         self.assertFalse((self.job / "bad").exists())
+
+    def test_hybrid_report(self):
+        self.write("en", "@@ a\n10\n@@ b\nStable\n@@ c\n20\n@@ d\nFine")
+        self.write("fa", "@@ a\n11\n@@ b\nناپایدار\n@@ c\n30\n@@ d\nخوب")
+        base = ("check-fidelity.py", "en", "fa")
+        self.invoke(*base, "--export-review", "requests", status=1)
+        requests = [json.loads(s) for s in (self.job / "requests").read_text().splitlines()]
+        answers = []
+        for row in requests:
+            quote = row["english"].strip()
+            issues = [dict(quote=quote, reason="changed")] if quote in {"Stable", "20"} else []
+            answers.append(json.dumps(dict(id=row["id"], issues=issues)))
+        args = (*base, "--hybrid-report", "report")
+        self.invoke(*args, status=2)
+        self.write("answers", "\n".join(answers[:-1]))
+        self.invoke(*args, "--verdicts", "answers", status=2)
+        self.assertFalse((self.job / "report").exists())
+        self.write("answers", "\n".join(answers))
+        self.invoke(*args, "--verdicts", "answers", status=1)
+        report = json.loads((self.job / "report").read_text())
+        self.assertEqual(report["counts"], dict(checks_only=1, judge_only=1, both=1, clear=1))
+        self.assertEqual(report["sections"]["b"]["judge"][0]["quote"], "Stable")
+        self.assertEqual(report["sections"]["a"]["status"], "checks_only")
+        self.invoke(*args, "--verdicts", "answers", status=2)
 
     def test_independent_review(self):
         self.write("en", "@@ a\nAlpha\n@@ b\nBeta")

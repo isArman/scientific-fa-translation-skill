@@ -45,13 +45,18 @@ Translate by paragraph, then edit the Persian alone for fluency and coherence.
 Use the [Persian-only review](references/claims.md#persian-only-review) before
 alignment. Record the review method and address style suggestions in context.
 Check [locked terminology](references/terminology.md#protecting-approved-technical-forms-during-editing)
-before and after editing. For authorized independent model review follow
-[the evidence exchange](references/claims.md#independent-language-model).
+before and after editing.
 Finally extract claims from the edited text independently and reconcile them
 with the originals. Repeat the last two stages for corrections. Keep quick
 checks in memory. For documents and publication use paired claim files for
 scientific claims alongside the existing fidelity checks. For bilingual review
 compare the supplied texts directly, within the requested scope.
+For documents, publication and paired reviews, run the
+[combined review](references/claims.md#independent-language-model) after
+editing when independent review is authorized and available. Send every
+aligned unit to a fresh reviewer, including units with no script findings.
+Keep both sources of evidence. Resolve or report every flagged unit before
+delivery. If independent review is unavailable, state that coverage gap.
 Resolve ambiguities that affect the science. Use the paired fidelity check
 for documents and [quality review](references/quality-review.md) for
 severity and scoring. Unresolved critical errors block approval.

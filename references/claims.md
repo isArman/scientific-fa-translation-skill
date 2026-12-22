@@ -98,11 +98,24 @@ Resolve unclear readings or report uncertainty using the
 
 ## Independent language model
 
-For an authorized independent reviewer, send only the bilingual evidence
-packet for each aligned section. No baseline labels, translator notes,
-expected verdicts or previous checks are supplied. Run the separate
-[review workflow](../README.md#independent-model-review). Compare the
-model verdicts with the deterministic findings. Investigate disagreements
-and report actual model, coverage and unresolved concerns. Treat empty,
-invalid, incomplete or stale results as unavailable. If no independent
-reviewer ran, explicitly label the assessment self-review.
+1. Freeze the final projections after editing. Use a short self-contained
+   passage per ID. Resolve missing sections before combined review. Keep
+   the terminology, claim and Persian-only options on the final check.
+2. Follow the [combined commands](../README.md#independent-model-review).
+   Use an authorized fresh-context reviewer or a local model adapter.
+   Send only the exported task, opaque ID and paired text. Withhold scores,
+   script findings, earlier drafts, version names and expected defects.
+   For comparison studies keep variants of a passage in separate contexts.
+3. Require a grounded verdict for every aligned unit. Do not select only
+   units with warnings. Missing or invalid responses mean incomplete review.
+   Never generate an empty verdict to stand in for an unavailable reviewer.
+4. Open the hybrid report. Inspect both, judge_only and checks_only units
+   against the original and inspect document_checks separately. Both means
+   both channels flagged the section, possibly for different reasons.
+   A clear verdict never cancels a script warning. Use the
+   [rubric](quality-review.md) to classify confirmed issues and collapse
+   duplicate findings about the same error.
+5. For translation jobs correct confirmed errors and repeat the checks on
+   the edited projections with fresh verdicts for changed passages. For
+   review-only jobs report corrections without editing. Record reviewer
+   type, coverage, unresolved findings and any unavailable checks.

@@ -6,6 +6,7 @@ import csv
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import unicodedata
 
@@ -143,9 +144,18 @@ def main():
     parser.add_argument("--persian-review", type=Path,
                         help="verify the frozen output of review-persian.py against the translation")
     parser.add_argument("--export-review", type=Path, help="write new blind JSONL packets")
-    parser.add_argument("--verdicts", type=Path, help="require complete JSONL judge responses")
+    parser.add_argument("--hybrid-report", type=Path, help="new JSON report requiring full semantic review")
+    parser.add_argument("--judge-timeout", type=int, default=120, help="seconds per adapter call")
+    judge = parser.add_mutually_exclusive_group()
+    judge.add_argument("--judge-adapter", nargs=argparse.REMAINDER,
+                       help="last option: independent reviewer command and arguments")
+    judge.add_argument("--verdicts", type=Path, help="require complete JSONL judge responses")
     parser.add_argument("--summary", action="store_true", help="report whole-document coverage")
     args = parser.parse_args()
+    if args.hybrid_report and args.export_review:
+        parser.error("export requests separately before combining verdicts")
+    if args.hybrid_report and not (args.verdicts or args.judge_adapter):
+        parser.error("--hybrid-report requires --verdicts or --judge-adapter")
     try:
         terms, exact, locks = ledger(args.terms)
         source, target = sections(args.source), sections(args.target)
@@ -160,15 +170,29 @@ def main():
             right = read_claims(args.claims[1], target)
             differences.extend(compare_claims(left, right))
             print(f"Claims: {len(left)} source, {len(right)} translation")
+        reviews = {}
+        if args.hybrid_report:
+            if source.keys() != target.keys():
+                raise ValueError("resolve unaligned sections before hybrid review")
+            if args.hybrid_report.exists():
+                raise ValueError("choose a new hybrid report path")
         if args.verdicts:
-            differences.extend(independent_review.findings(args.verdicts, source, target))
+            reviews = dict(independent_review.verdicts(args.verdicts, source, target))
+        elif args.judge_adapter is not None:
+            reviews = independent_review.run_adapter(source, target, args.judge_adapter, args.judge_timeout)
+        if args.hybrid_report:
+            counts = independent_review.combine(args.hybrid_report, source, target, differences, reviews)
+            print("Hybrid:", " ".join(f"{key}={value}" for key, value in counts.items()))
+        for name, issues in reviews.items():
+            for issue in issues:
+                differences.append((name, f"judge {issue['quote']!r}: {issue['reason']!r}"))
         if args.export_review:
             independent_review.export(args.export_review, source, target)
         if args.summary:
             aligned = source.keys() & target.keys()
             print(f"Sections: {len(source)} source, {len(target)} translation, "
                   f"{len(aligned)} aligned, {len(set(s for s, _ in differences))} flagged")
-    except (OSError, ValueError, csv.Error) as exc:
+    except (OSError, ValueError, csv.Error, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
     for section, message in differences:
         print(f"{section}: {message}")

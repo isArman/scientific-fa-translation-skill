@@ -67,13 +67,19 @@ Matching counts alone cannot resolve scope or detect all omissions.
 
 ```bash
 python3 scripts/check-fidelity.py en.txt fa.txt --terms terms.tsv --summary --export-review requests.jsonl
-python3 scripts/judge-review.py en.txt fa.txt answers.jsonl --adapter /path/to/local-model-adapter
-python3 scripts/check-fidelity.py en.txt fa.txt --terms terms.tsv --summary --verdicts answers.jsonl
+# After a fresh reviewer returns answers.jsonl for every request
+python3 scripts/check-fidelity.py en.txt fa.txt --terms terms.tsv --verdicts answers.jsonl --hybrid-report review.json
+
+# Alternatively, run both checks in one pass with a local adapter
+python3 scripts/check-fidelity.py en.txt fa.txt --hybrid-report local.json --judge-adapter /path/to/local-model-adapter
 ```
 
 Export is optional. Give requests.jsonl to a separate language model for
-offline review, or run the middle command directly using a trusted local
-adapter. Each invocation receives one JSON line on stdin (task, id, english,
+offline review, or run the final command directly using a trusted local
+adapter. Put --judge-adapter last. The default timeout is 120 seconds per
+section, adjustable with --judge-timeout. For reusable raw verdicts use
+`python3 scripts/judge-review.py en.txt fa.txt answers.jsonl --adapter /path/to/local-model-adapter`.
+ Each invocation receives one JSON line on stdin (task, id, english,
 persian) and must write one JSON line on stdout. Use a fresh context and
 no file or tool access. No model is bundled. The adapter runs as your user.
 Only use a service authorized to receive the document.
@@ -84,3 +90,10 @@ Each quote must occur literally in one of the two texts. Reuse verdicts
 only for the identical projections. Choose new output paths. Exit 1 indicates
 findings and 2 an input or execution error. Exporting requests alone does
 not constitute a model review.
+
+
+A hybrid report requires matching sections and validated independent
+verdicts. It records each section once as checks_only, judge_only, both
+or clear and preserves separate evidence. Inspect document_checks for
+cross-section problems. The exit status reflects the union of findings.
+Without a reviewer the original standalone checker remains available.
