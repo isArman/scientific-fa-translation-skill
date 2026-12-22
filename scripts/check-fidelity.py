@@ -3,51 +3,15 @@
 import argparse
 from collections import Counter
 import csv
+import json
 from pathlib import Path
 import re
 import sys
 import unicodedata
 
 from claims import compare_claims, read_claims
-
-SECTION = re.compile(r"(?m)^@@[ \t]+(\S+)[ \t]*$")
-PROTECTED = re.compile(
-    r"(?P<code>\x60{3}.*?\x60{3}|\x60[^\x60\n]+\x60)"
-    r"|(?P<formula>\$\$.*?\$\$|\$[^$\n]+\$|\\\(.*?\\\)|\\\[.*?\\\])"
-    r"|(?P<url>https?://[^\s<>()\]]+)"
-    r"|(?P<citation>\[\d+(?:[\s,،–-]+\d+)*\])"
-    r"|(?P<version>(?<!\w)v?\d+(?:\.\d+){2,}(?:[-+][\w.-]+)?)"
-    r"|(?P<identifier>(?<![A-Za-z0-9_])(?:[A-Za-z][A-Za-z0-9_]*_[A-Za-z0-9_]+|"
-    r"[A-Z]{2,}[A-Za-z0-9]*|[A-Za-z]+[A-Z][a-z]+[A-Za-z0-9]*)(?![A-Za-z0-9_]))",
-    re.S)
-INTERVAL = re.compile(
-    r"(?<!\w)([+−-]?\d+(?:\.\d+)?)\s*(?:–|—|-|\bto\b|تا)\s*([+−-]?\d+(?:\.\d+)?)")
-QUANTITY = re.compile(
-    r"(?<![A-Za-z0-9_])(?:[<>≤≥]=?\s*)?[+−-]?(?:\d+(?:[.,]\d+)*|\.\d+)"
-    r"(?:[eE][+−-]?\d+)?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)?"
-    r"(?:[ \t]*(?:%|°[CF]|[kMGT]?i?[Bb](?:/s)?|[numµμkMG]?(?:Hz|s|g|m|L|V|A|W|Pa|J|mol)"
-    r"(?:/[a-zA-Z]+)?[²³]?)(?![A-Za-z]))?")
-LABEL = re.compile(
-    r"(?<!\w)(Figure|Fig\.?|Table|Eq\.?|Equation|Section|Chapter|Appendix|"
-    r"شکل|جدول|معادله|بخش|فصل|پیوست)\s*\(?([0-9]+(?:\.[0-9]+)*|(?-i:[A-Z])\b)", re.I)
-LABELS = dict(zip("figure fig table eq equation section chapter appendix".split(),
-                  "شکل شکل جدول معادله معادله بخش فصل پیوست".split()))
-DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٫٪", "01234567890123456789.%")
-
-
-def sections(path):
-    raw = path.read_text(encoding="utf-8-sig")
-    if not raw.strip():
-        raise ValueError(f"{path}: empty document")
-    chunks = SECTION.split(raw)
-    result = {}
-    if chunks[0].strip():
-        result["(body)"] = chunks[0]
-    for name, body in zip(chunks[1::2], chunks[2::2]):
-        if name in result or not body.strip():
-            raise ValueError(f"{path}: duplicate or empty section {name}")
-        result[name] = body
-    return result
+from review import (DIGITS, INTERVAL, LABEL, LABELS, PROTECTED, QUANTITY,
+                    inspect_text, sections, semantic_changes)
 
 
 def ledger(path):
@@ -68,26 +32,6 @@ def ledger(path):
         if term and re.search("[A-Za-z]", row.get("output") or ""):
             terms.add(term.strip())
     return terms, exact
-
-
-# Only compare unambiguous assignments. Word order varies across languages.
-CLAUSE = re.compile(r"[؛;،\n]|[.,](?!\d)|\b(?:and|versus|vs|و|در مقابل)\b", re.I)
-GROUP = re.compile(
-    r"\b(?:(?P<control>control|شاهد|کنترل)|(?P<treatment>treatment|درمان|درمانی)"
-    r"|(?P<intervention>intervention|مداخله)|(?P<placebo>placebo|دارونما)"
-    r"|(?:group|arm|گروه|بازو(?:ی)?)\s+(?P<label>(?-i:[A-Z])))\b", re.I)
-
-
-def assignments(text):
-    pairs = {}
-    for clause in CLAUSE.split(text):
-        groups = list(GROUP.finditer(clause))
-        values = QUANTITY.findall(clause)
-        if len(groups) != 1 or len(values) != 1:
-            continue
-        group = groups[0]["label"] or groups[0].lastgroup
-        pairs.setdefault(group, Counter())[re.sub(r"\s+", "", values[0])] += 1
-    return pairs
 
 
 def reassigned(source, target):
@@ -112,6 +56,9 @@ def inventory(text, terms, exact):
         value = match[0]
         if match.lastgroup == "url":
             value = value.rstrip(".,،؛؟")
+        # Ordinary English "not OK" is often translated as a single adjective.
+        if value == "OK" and not exact and re.search(r"\bnot\s+$", text[:match.start()], re.I):
+            return " "
         items[match.lastgroup, value] += 1
         return " "
 
@@ -139,7 +86,7 @@ def inventory(text, terms, exact):
                     items["suffix", term] += 1
         for word in re.findall(r"[A-Za-z][A-Za-z0-9_-]*", plain):
             items["latin", word] += 1
-    return items, assignments(normalized)
+    return items
 
 
 def compare(source, target, terms, exact):
@@ -149,10 +96,15 @@ def compare(source, target, terms, exact):
         if name not in target or name not in source:
             yield name, "missing section" if name in source else "extra section"
             continue
-        left, source_groups = inventory(source[name], terms, exact)
-        right, target_groups = inventory(target[name], terms, exact)
-        for message in reassigned(source_groups, target_groups):
+        left = inventory(source[name], terms, exact)
+        right = inventory(target[name], terms, exact)
+        fa = inspect_text(target[name], "fa")
+        en = inspect_text(source[name], "en")
+        for message in semantic_changes(en["signals"], fa["signals"]):
             yield name, message
+        for field in ("groups", "rates"):
+            for message in reassigned(en[field], fa[field]):
+                yield name, message
         if exact:
             # Ordinary English prose gets translated. Inspect only surviving
             # Latin tokens and explicitly locked terms for omissions.
@@ -173,10 +125,17 @@ def main():
     parser.add_argument("--source-exact", action="store_true")
     parser.add_argument("--claims", type=Path, nargs=2, metavar=("SOURCE", "TARGET"),
                         help="compare evidence-backed JSONL claim records")
+    parser.add_argument("--persian-review", type=Path,
+                        help="verify the frozen output of review-persian.py against the translation")
     args = parser.parse_args()
     try:
         terms, exact = ledger(args.terms)
         source, target = sections(args.source), sections(args.target)
+        if args.persian_review:
+            frozen = json.loads(args.persian_review.read_text(encoding="utf-8"))
+            current = {name: inspect_text(text, "fa") for name, text in target.items()}
+            if frozen != current:
+                raise ValueError("Persian review differs from current evidence; regenerate after editing")
         differences = list(compare(source, target, terms, exact or args.source_exact))
         if args.claims:
             left = read_claims(args.claims[0], source)

@@ -209,3 +209,20 @@ everything else is recorded and reported once at the end.
 
 If the source is truncated, OCR-garbled, or a formula is unreadable, leave a
 comment at that spot and tell the user. Do not invent the missing science.
+
+
+## Editing results and comparisons
+
+Read the Persian without the source. Underline the two objects being
+compared mentally. Make them parallel (mean with mean, rate with rate).
+Prefer «دقت گروه نخست به‌طور معناداری کمتر بود» over
+«گروه نخست دقتی به‌طور معنادار کمتر داشت». Retain the statistical
+qualifier. Keep the estimate beside its label, especially in RTL lists.
+
+For a long guarded comparison, try «به نظر می‌رسد کاهش مرگ‌ومیر در گروه
+نخست بیشتر بوده باشد». If you split it, read each sentence alone and
+restore any lost hedge. Replace bureaucratic padding when the actor,
+modality and tense survive. For instance «این امکان را به ما می‌دهد که
+بتوانیم» often reduces to «می‌توانیم». A style match is an invitation
+to read the sentence, never an automatic substitution. Reconcile edited
+claims with the source after the fluency pass.

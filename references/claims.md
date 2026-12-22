@@ -47,6 +47,32 @@ editorial notes out of the translated prose.
 Read the Persian alone. Improve flow, terminology and references across
 sentences. Update the target projection from the edited version.
 
+### Persian-only review
+
+For document, publication and paired review work, use a separate process
+before alignment. Give it only the Persian projection. Keep the output
+outside the deliverable. Use one assertion per section when practical.
+
+```bash
+python3 "$skill/scripts/review-persian.py" fa.txt > persian-review.json
+```
+
+Check style suggestions against [the editorial pass](persian-style.md).
+For translation jobs regenerate the projection and evidence after edits.
+For review-only work report issues without changing the text.
+The file records the section digest, matching Persian phrases, group
+assignments, timed rates and editorial cues. No source records enter this
+step. Keep this evidence separate from the model's full claim reconstruction.
+
+For an authorized independent language review, provide a fresh reviewer
+only the Persian projection and field definitions. Ask for local IDs,
+quotes, subjects, outcomes and qualifiers including uncertainty, without
+the source, prior discussion, expected answers or terminology decisions
+that reveal the findings. Save that response before alignment. Preserve
+the original records and remap IDs on a copy. If only one model context
+is available label its pass self-review, even if the script ran separately.
+Never infer independent semantic confirmation from a matching digest.
+
 ## 4. Reconstruct and reconcile
 
 Extract the target records from Persian without looking at source values.
@@ -55,7 +81,7 @@ Assign the original IDs after alignment. Leave omissions absent and give
 additions new IDs. When combining chapters, keep IDs unique. In a review
 use only the requested sections. Check coverage on both sides manually.
 
-Append `--claims source.jsonl fa.jsonl` to the paired fidelity command,
+Append `--persian-review persian-review.json --claims source.jsonl fa.jsonl` to the paired fidelity command,
 retaining terminology flags. See the [worked example](../README.md).
 For a claim-free side use the ordinary text check and explicitly report
 unmatched claims on the other side. Never invent placeholder assertions.

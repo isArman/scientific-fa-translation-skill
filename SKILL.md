@@ -42,6 +42,8 @@ Preserve the original precision, calendar, dates, units and symbols.
 Use four stages for [translation and verification](references/translation.md).
 First [extract claims](references/claims.md) from the source before drafting.
 Translate by paragraph, then edit the Persian alone for fluency and coherence.
+Use the [Persian-only review](references/claims.md#persian-only-review) before
+alignment. Record the review method and address style suggestions in context.
 Finally extract claims from the edited text independently and reconcile them
 with the originals. Repeat the last two stages for corrections. Keep quick
 checks in memory. For documents and publication use paired claim files for

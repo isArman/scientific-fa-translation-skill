@@ -111,6 +111,38 @@ class TranslationTests(unittest.TestCase):
                         report = self.compare(row["source"], row["rejected"], 1)
                         self.assertIn("group ", report)
 
+    def test_text_semantics(self):
+        for source, target, reason in [
+            ("No significant difference was found.", "تفاوت معناداری مشاهده شد.", "significance"),
+            ("It may fail.", "قطعاً شکست می‌خورد.", "certainty"),
+            ("Costs were higher.", "هزینه‌ها کمتر بود.", "comparison"),
+            ("Temperature increased.", "دما کاهش یافت.", "change"),
+            ("Noise was associated with loss.", "نویز باعث افت شد.", "causality"),
+            ("We did not detect a change.", "تغییری شناسایی کردیم.", "detection"),
+            ("12% (two-hour) and 8% (six-hour)", "دوساعته ۸٪ و شش‌ساعته ۱۲٪", "ساعت"),
+            ("18% of the intervention group compared with 9% of the control group (p = 0.1)", "شاهد ۱۸٪ و مداخله ۹٪ (p = 0.1)", "group"),
+        ]:
+            with self.subTest(reason=reason):
+                self.assertIn(reason, self.compare(source, target, 1))
+        self.compare("Costs were higher and risks lower.", "خطرها کمتر بود.")
+        self.compare("No significant difference.", "تفاوت معناداری وجود نداشت.")
+        self.compare("12% (two-hour) and 8% (six-hour)", "شش‌ساعته ۸٪ و دوساعته ۱۲٪")
+        self.compare("It was not OK.", "ناپسند بود.")
+        self.compare("It may fail.", "ممکن است شکست بخورد.")
+        self.compare("It may fail. `قطعاً`", "شکست می‌خورد. `قطعاً`")
+
+    def test_persian_evidence(self):
+        self.write("fa.txt", "این روش مورد بررسی قرار گرفت. ممکن است مؤثر باشد.")
+        report = self.invoke("review-persian.py", "fa.txt")
+        self.assertIn("possible", report)
+        self.assertIn("direct verb", report)
+        self.write("review.json", report)
+        self.write("en.txt", "This may be reviewed.")
+        args = ("check-fidelity.py", "en.txt", "fa.txt", "--persian-review", "review.json")
+        self.invoke(*args)
+        self.write("fa.txt", "روش دیگر مورد بررسی قرار گرفت. ممکن است مؤثر باشد.")
+        self.assertIn("regenerate", self.invoke(*args, status=2))
+
     def test_claim_examples(self):
         folder = ROOT / "examples/claims"
         for name, status in [("fa", 0), ("changed", 1)]:

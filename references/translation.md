@@ -91,5 +91,6 @@ decisions. Present each source with each candidate separately, hiding the
 risk and verdict. Record whether the reviewer accepts the valid paraphrase
 and identifies the changed claim in the rejected candidate. Report false
 alarms and missed errors separately by risk. The regression suite checks
-all accepted examples for false alarms and only requires automatic detection
-of the group swaps. The other contrasts require semantic review.
+all accepted examples for false alarms and requires detection of the group swaps.
+Selected opposing cues are also tested. Review every contrast for meaning,
+including cues omitted by one side and changes of subject or scope.

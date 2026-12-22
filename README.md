@@ -39,3 +39,20 @@ They are not an independent estimate of translation accuracy.
 MIT. See [LICENSE](LICENSE). Vazirmatn, fetched by
 `scripts/fetch-vazirmatn.sh`, is under the SIL Open Font License 1.1; keep
 its licence beside the font files when shipping HTML.
+
+## Source-free Persian review
+
+Run these commands from the repository root. The first command accepts
+one Persian projection only. Save it before opening source annotations.
+
+```bash
+python3 scripts/review-persian.py examples/claims/fa.txt > /tmp/persian-review.json
+python3 scripts/check-fidelity.py examples/claims/source.txt examples/claims/fa.txt --persian-review /tmp/persian-review.json
+```
+
+The optional file checks freshness. Text comparison also runs without
+JSON. It flags opposing explicit cues for significance, detection,
+certainty, direction, comparisons and causality, plus selected group or
+hour-to-percentage swaps. It skips mixed or absent cues. Align short
+sections to reduce confusion between subjects. These are review prompts,
+not proof of semantic equivalence. Style suggestions never change text.
