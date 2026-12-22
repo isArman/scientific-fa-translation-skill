@@ -56,3 +56,31 @@ certainty, direction, comparisons and causality, plus selected group or
 hour-to-percentage swaps. It skips mixed or absent cues. Align short
 sections to reduce confusion between subjects. These are review prompts,
 not proof of semantic equivalence. Style suggestions never change text.
+
+## Independent model review
+
+For complete article and chapter checks use [aligned projections](references/long-documents.md).
+Use [term locks](references/terminology.md) to check approved technical forms.
+The checker flags selected missing qualifiers at section level. Shared Latin
+labels or locked equivalents with one quantity per clause can identify swaps.
+Matching counts alone cannot resolve scope or detect all omissions.
+
+```bash
+python3 scripts/check-fidelity.py en.txt fa.txt --terms terms.tsv --summary --export-review requests.jsonl
+python3 scripts/judge-review.py en.txt fa.txt answers.jsonl --adapter /path/to/local-model-adapter
+python3 scripts/check-fidelity.py en.txt fa.txt --terms terms.tsv --summary --verdicts answers.jsonl
+```
+
+Export is optional. Give requests.jsonl to a separate language model for
+offline review, or run the middle command directly using a trusted local
+adapter. Each invocation receives one JSON line on stdin (task, id, english,
+persian) and must write one JSON line on stdout. Use a fresh context and
+no file or tool access. No model is bundled. The adapter runs as your user.
+Only use a service authorized to receive the document.
+
+Return `{"id":"<input id>","issues":[]}` for faithful passages, or include
+objects such as `{"quote":"may","reason":"Possibility became certainty"}`.
+Each quote must occur literally in one of the two texts. Reuse verdicts
+only for the identical projections. Choose new output paths. Exit 1 indicates
+findings and 2 an input or execution error. Exporting requests alone does
+not constitute a model review.

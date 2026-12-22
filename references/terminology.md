@@ -57,3 +57,21 @@ balanced and `system-docs` implies technical when policy is omitted.
 Legacy `# english_forms: preserve-source` controls English forms independently.
 Run paired fidelity checks for exactness. Monolingual lint alone cannot
 establish which spelling occurred in the source.
+
+## Protecting approved technical forms during editing
+
+Before editing, set status to `locked` for unambiguous project decisions
+that must survive every occurrence. Keep one row per locked source. Use
+`admitted` for accepted inflections and synonyms, separated by |. Keep
+ambiguous senses under editorial review. Compare each section before
+and after editing using check-fidelity.py with the same --terms file.
+A missing occurrence prompts review even if the substitution sounds fluent.
+Do not globally replace a technical concept to silence a warning.
+
+```tsv
+source	output	status	admitted
+tree ensembles	روش‌های تجمیعی درختی	locked	مدل‌های تجمیعی درختی
+```
+
+Locks are case-sensitive and use whole forms outside protected spans.
+Counts cannot disambiguate homonyms or prove that usage is correct.

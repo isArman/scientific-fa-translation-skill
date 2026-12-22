@@ -44,6 +44,9 @@ First [extract claims](references/claims.md) from the source before drafting.
 Translate by paragraph, then edit the Persian alone for fluency and coherence.
 Use the [Persian-only review](references/claims.md#persian-only-review) before
 alignment. Record the review method and address style suggestions in context.
+Check [locked terminology](references/terminology.md#protecting-approved-technical-forms-during-editing)
+before and after editing. For authorized independent model review follow
+[the evidence exchange](references/claims.md#independent-language-model).
 Finally extract claims from the edited text independently and reconcile them
 with the originals. Repeat the last two stages for corrections. Keep quick
 checks in memory. For documents and publication use paired claim files for

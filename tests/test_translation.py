@@ -129,7 +129,7 @@ class TranslationTests(unittest.TestCase):
         self.compare("12% (two-hour) and 8% (six-hour)", "شش‌ساعته ۸٪ و دوساعته ۱۲٪")
         self.compare("It was not OK.", "ناپسند بود.")
         self.compare("It may fail.", "ممکن است شکست بخورد.")
-        self.compare("It may fail. `قطعاً`", "شکست می‌خورد. `قطعاً`")
+        self.compare("It may fail. `قطعاً`", "شاید شکست بخورد. `قطعاً`")
 
     def test_persian_evidence(self):
         self.write("fa.txt", "این روش مورد بررسی قرار گرفت. ممکن است مؤثر باشد.")
@@ -142,6 +142,59 @@ class TranslationTests(unittest.TestCase):
         self.invoke(*args)
         self.write("fa.txt", "روش دیگر مورد بررسی قرار گرفت. ممکن است مؤثر باشد.")
         self.assertIn("regenerate", self.invoke(*args, status=2))
+
+    def test_coverage_and_assignments(self):
+        for en, fa in [("Immediately after sampling", "پس از نمونه‌گیری"),
+                       ("Only if active", "اگر فعال باشد"),
+                       ("The rate may fall", "نرخ کاهش می‌یابد")]:
+            self.assertIn("possible omission", self.compare(en, fa, 1))
+        self.compare("AUX: 2 ms and XYZ: 5 ms", "XYZ: ۵ ms و AUX: ۲ ms")
+        self.assertIn("AUX", self.compare("AUX: 2 ms and XYZ: 5 ms",
+                                          "XYZ: ۲ ms و AUX: ۵ ms", 1))
+        self.compare("x=3 and y=7", "y=۷ و x=۳")
+        self.assertIn("group x", self.compare("x=3 and y=7", "y=۳ و x=۷", 1))
+        self.write("terms.tsv", "source\toutput\tstatus\tadmitted\n"
+                   "width\tعرض\tlocked\tپهنا\nheight\tارتفاع\tlocked\tبلندی\n")
+        self.compare("width 4 m and height 6 m", "بلندی ۶ m و عرض ۴ m")
+        self.assertIn("group width", self.compare("width 4 m and height 6 m",
+                                                  "پهنا ۶ m و ارتفاع ۴ m", 1))
+        self.assertIn("locked term", self.compare("width", "اندازه", 1))
+
+    def test_model_adapter(self):
+        self.write("en", "@@ a\nOne\n@@ b\nTwo")
+        self.write("fa", "@@ a\nیک\n@@ b\nدو")
+        self.write("stub.py", "import json,sys\nr=json.load(sys.stdin)\n"
+                   "assert set(r)=={'id','task','english','persian'}\n"
+                   "print(json.dumps(dict(id=r['id'], issues=[])))")
+        args = ("judge-review.py", "en", "fa", "out", "--adapter", sys.executable, "stub.py")
+        self.invoke(*args)
+        self.invoke("check-fidelity.py", "en", "fa", "--verdicts", "out")
+        self.invoke(*args, status=2)
+        self.write("stub.py", "print('{}')")
+        self.invoke("judge-review.py", "en", "fa", "bad", "--adapter", sys.executable,
+                    "stub.py", status=2)
+        self.assertFalse((self.job / "bad").exists())
+
+    def test_independent_review(self):
+        self.write("en", "@@ a\nAlpha\n@@ b\nBeta")
+        self.write("fa", "@@ a\nآلفا\n@@ b\nبتا")
+        args = ("check-fidelity.py", "en", "fa")
+        self.invoke(*args, "--export-review", "requests")
+        rows = [json.loads(s) for s in (self.job / "requests").read_text().splitlines()]
+        self.assertEqual(len(rows), 2)
+        replies = [dict(id=r["id"], issues=[]) for r in reversed(rows)]
+        def check(data, code):
+            self.write("answers", "\n".join(map(json.dumps, data)))
+            return self.invoke(*args, "--verdicts", "answers", status=code)
+        check(replies, 0)
+        check(replies[:1], 2)
+        check(replies * 2, 2)
+        replies[0]["issues"] = [dict(quote="absent", reason="wrong sense")]
+        check(replies, 2)
+        replies[0]["issues"][0]["quote"] = rows[-1]["english"].strip()
+        self.assertIn("wrong sense", check(replies, 1))
+        self.write("fa", "@@ a\nتغییر\n@@ b\nبتا")
+        check(replies, 2)
 
     def test_claim_examples(self):
         folder = ROOT / "examples/claims"

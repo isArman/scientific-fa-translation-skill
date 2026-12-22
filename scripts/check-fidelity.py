@@ -9,6 +9,8 @@ import re
 import sys
 import unicodedata
 
+import independent_review
+from coverage_checks import omissions, shared_assignments, term_checks
 from claims import compare_claims, read_claims
 from review import (DIGITS, INTERVAL, LABEL, LABELS, PROTECTED, QUANTITY,
                     inspect_text, sections, semantic_changes)
@@ -16,22 +18,29 @@ from review import (DIGITS, INTERVAL, LABEL, LABELS, PROTECTED, QUANTITY,
 
 def ledger(path):
     if not path:
-        return set(), False
+        return set(), False, {}
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     exact = any(re.fullmatch(r"#\s*(policy:\s*source-exact|english_forms:\s*preserve-source)\s*", line)
                 for line in lines)
     data = [line for line in lines if line.strip() and not line.lstrip().startswith("#")]
     if not data:
-        return set(), exact
+        return set(), exact, {}
     has_header = data[0].split("\t")[:2] in (["source", "output"], ["english", "output"])
     rows = csv.DictReader(data, delimiter="\t",
                           fieldnames=None if has_header else ["source", "output"])
     terms = set()
+    locks = {}
     for row in rows:
         term = row.get("source") or row.get("english")
+        if (row.get("status") or "").strip() == "locked":
+            output = (row.get("output") or "").strip()
+            if not term or not term.strip() or not output or term.strip() in locks:
+                raise ValueError("locked rows require a unique source and nonempty output")
+            alternatives = (row.get("admitted") or "").split("|")
+            locks[term.strip()] = {output, *(v.strip() for v in alternatives if v.strip())}
         if term and re.search("[A-Za-z]", row.get("output") or ""):
             terms.add(term.strip())
-    return terms, exact
+    return terms, exact, locks
 
 
 def reassigned(source, target):
@@ -89,7 +98,7 @@ def inventory(text, terms, exact):
     return items
 
 
-def compare(source, target, terms, exact):
+def compare(source, target, terms, exact, locks):
     if source.keys() == target.keys() and list(source) != list(target):
         yield "(document)", "section order differs"
     for name in dict.fromkeys([*source, *target]):
@@ -100,6 +109,12 @@ def compare(source, target, terms, exact):
         right = inventory(target[name], terms, exact)
         fa = inspect_text(target[name], "fa")
         en = inspect_text(source[name], "en")
+        for message in omissions(source[name], target[name]):
+            yield name, message
+        for message in term_checks(source[name], target[name], locks):
+            yield name, message
+        for message in reassigned(*shared_assignments(source[name], target[name], locks)):
+            yield name, message
         for message in semantic_changes(en["signals"], fa["signals"]):
             yield name, message
         for field in ("groups", "rates"):
@@ -127,21 +142,32 @@ def main():
                         help="compare evidence-backed JSONL claim records")
     parser.add_argument("--persian-review", type=Path,
                         help="verify the frozen output of review-persian.py against the translation")
+    parser.add_argument("--export-review", type=Path, help="write new blind JSONL packets")
+    parser.add_argument("--verdicts", type=Path, help="require complete JSONL judge responses")
+    parser.add_argument("--summary", action="store_true", help="report whole-document coverage")
     args = parser.parse_args()
     try:
-        terms, exact = ledger(args.terms)
+        terms, exact, locks = ledger(args.terms)
         source, target = sections(args.source), sections(args.target)
         if args.persian_review:
             frozen = json.loads(args.persian_review.read_text(encoding="utf-8"))
             current = {name: inspect_text(text, "fa") for name, text in target.items()}
             if frozen != current:
                 raise ValueError("Persian review differs from current evidence; regenerate after editing")
-        differences = list(compare(source, target, terms, exact or args.source_exact))
+        differences = list(compare(source, target, terms, exact or args.source_exact, locks))
         if args.claims:
             left = read_claims(args.claims[0], source)
             right = read_claims(args.claims[1], target)
             differences.extend(compare_claims(left, right))
             print(f"Claims: {len(left)} source, {len(right)} translation")
+        if args.verdicts:
+            differences.extend(independent_review.findings(args.verdicts, source, target))
+        if args.export_review:
+            independent_review.export(args.export_review, source, target)
+        if args.summary:
+            aligned = source.keys() & target.keys()
+            print(f"Sections: {len(source)} source, {len(target)} translation, "
+                  f"{len(aligned)} aligned, {len(set(s for s, _ in differences))} flagged")
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
     for section, message in differences:

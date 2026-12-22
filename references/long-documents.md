@@ -57,3 +57,19 @@ including captions, notes, tables, links and repeated headers. For a full
 book inspect each chapter's contact sheet and zoom complex pages. For a
 source page range translate the corresponding content even when the target
 pagination differs. Use [pdf-output.md](pdf-output.md) for target PDF slices.
+
+## Whole article and chapter evaluation
+
+Project all prose, headings, table rows, captions, notes and references into
+paired text files with stable unique @@ section IDs. Use one paragraph or
+claim per ID where feasible. Include enough context to resolve pronouns.
+Record any excluded illustration or layout checks. Confirm the full inventory
+against the original independently, since omissions on both sides are invisible.
+
+Run check-fidelity.py over the two complete files with --summary and --terms
+before and after editing. Review section counts, ordering, missing qualifiers,
+swapped measurements and terminology losses. For a regression check make
+separate copies, changing a number, dropping a qualifier and substituting
+a locked term in different sections. Compare each against the original
+warnings by section and reason. Count only new relevant warnings. Keep
+clean and changed projections separate from publication files.

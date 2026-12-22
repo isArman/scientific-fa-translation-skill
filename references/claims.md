@@ -95,3 +95,14 @@ review-only jobs report findings without editing the translation.
 Exit 0 means no detected difference, 1 needs review, 2 means invalid input.
 Resolve unclear readings or report uncertainty using the
 [review rubric](quality-review.md). Withhold approval for critical errors.
+
+## Independent language model
+
+For an authorized independent reviewer, send only the bilingual evidence
+packet for each aligned section. No baseline labels, translator notes,
+expected verdicts or previous checks are supplied. Run the separate
+[review workflow](../README.md#independent-model-review). Compare the
+model verdicts with the deterministic findings. Investigate disagreements
+and report actual model, coverage and unresolved concerns. Treat empty,
+invalid, incomplete or stale results as unavailable. If no independent
+reviewer ran, explicitly label the assessment self-review.
