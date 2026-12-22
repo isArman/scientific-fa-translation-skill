@@ -1,5 +1,10 @@
 # Paragraph translation and verification
 
+## Source analysis
+
+Follow [the claim protocol](claims.md) before drafting. Keep the original
+records fixed while translating and editing.
+
 ## Translator
 
 Read a complete paragraph and relevant adjacent text before drafting.
@@ -19,9 +24,15 @@ For tracked sections record fluency as `ok` or `revised`.
 
 ## Scientific reviewer
 
+Extract the Persian records from the final prose before consulting the source
+records. Align and compare them using [the claim protocol](claims.md).
 Map the revised claims back to the original, including statements moved
 between sentences. Check agency, quantities, units, sample sizes, bounds,
 causality, exceptions, polarity, and relative versus absolute change.
+For each claim, pair the population or group with the outcome, value,
+unit, baseline and time point. Compare direction, negation, strength of
+evidence and necessary versus sufficient conditions separately. In dense
+results, align one claim per matching `@@` section in the working copies.
 Read conditions in both directions. Recheck every edited claim.
 Use separate passes when working alone. When authorized and available,
 use an independent reviewer for substantial or disputed passages.
@@ -63,7 +74,22 @@ ledger metadata. Exit 1 indicates candidates for review, 2 invalid input.
 Resolve each difference against the source, then repeat after corrections.
 The comparison uses token counts per section, common units, delimiters and
 identifier patterns. For missing terms in exact mode it needs the retained
-forms in the ledger. Manually check reassigned numbers, unsupported math,
+forms in the ledger. The checker also flags possible swaps across
+control, treatment, intervention, placebo and lettered groups (A–Z).
+It compares clauses with one recognized group and one quantity, in either
+order, when group counts and the pool of values match across texts.
+Repeated measures, implicit labels and “respectively” need manual review.
+Manually check reassigned numbers, unsupported math,
 tables, translated references, semantic changes, unmarked omissions and
 acceptable repetitions. Use [quality-review.md](quality-review.md) for
 assessment. A clean comparison alone cannot establish equivalence.
+
+## Claim calibration
+
+Use [the paired examples](../tests/fixtures/claims.tsv) to evaluate review
+decisions. Present each source with each candidate separately, hiding the
+risk and verdict. Record whether the reviewer accepts the valid paraphrase
+and identifies the changed claim in the rejected candidate. Report false
+alarms and missed errors separately by risk. The regression suite checks
+all accepted examples for false alarms and only requires automatic detection
+of the group swaps. The other contrasts require semantic review.

@@ -8,6 +8,8 @@ import re
 import sys
 import unicodedata
 
+from claims import compare_claims, read_claims
+
 SECTION = re.compile(r"(?m)^@@[ \t]+(\S+)[ \t]*$")
 PROTECTED = re.compile(
     r"(?P<code>\x60{3}.*?\x60{3}|\x60[^\x60\n]+\x60)"
@@ -68,6 +70,41 @@ def ledger(path):
     return terms, exact
 
 
+# Only compare unambiguous assignments. Word order varies across languages.
+CLAUSE = re.compile(r"[؛;،\n]|[.,](?!\d)|\b(?:and|versus|vs|و|در مقابل)\b", re.I)
+GROUP = re.compile(
+    r"\b(?:(?P<control>control|شاهد|کنترل)|(?P<treatment>treatment|درمان|درمانی)"
+    r"|(?P<intervention>intervention|مداخله)|(?P<placebo>placebo|دارونما)"
+    r"|(?:group|arm|گروه|بازو(?:ی)?)\s+(?P<label>(?-i:[A-Z])))\b", re.I)
+
+
+def assignments(text):
+    pairs = {}
+    for clause in CLAUSE.split(text):
+        groups = list(GROUP.finditer(clause))
+        values = QUANTITY.findall(clause)
+        if len(groups) != 1 or len(values) != 1:
+            continue
+        group = groups[0]["label"] or groups[0].lastgroup
+        pairs.setdefault(group, Counter())[re.sub(r"\s+", "", values[0])] += 1
+    return pairs
+
+
+def reassigned(source, target):
+    if len(source) < 2 or source.keys() != target.keys():
+        return
+    # Require the same pool of values and the same sample count per label.
+    if any(sum(source[g].values()) != sum(target[g].values()) for g in source):
+        return
+    if sum(source.values(), Counter()) != sum(target.values(), Counter()):
+        return
+    for group in sorted(source):
+        if source[group] != target[group]:
+            missing = sorted((source[group] - target[group]).elements())
+            extra = sorted((target[group] - source[group]).elements())
+            yield f"group {group}: source {', '.join(missing)}, translation {', '.join(extra)}"
+
+
 def inventory(text, terms, exact):
     items = Counter()
 
@@ -102,7 +139,7 @@ def inventory(text, terms, exact):
                     items["suffix", term] += 1
         for word in re.findall(r"[A-Za-z][A-Za-z0-9_-]*", plain):
             items["latin", word] += 1
-    return items
+    return items, assignments(normalized)
 
 
 def compare(source, target, terms, exact):
@@ -112,8 +149,10 @@ def compare(source, target, terms, exact):
         if name not in target or name not in source:
             yield name, "missing section" if name in source else "extra section"
             continue
-        left = inventory(source[name], terms, exact)
-        right = inventory(target[name], terms, exact)
+        left, source_groups = inventory(source[name], terms, exact)
+        right, target_groups = inventory(target[name], terms, exact)
+        for message in reassigned(source_groups, target_groups):
+            yield name, message
         if exact:
             # Ordinary English prose gets translated. Inspect only surviving
             # Latin tokens and explicitly locked terms for omissions.
@@ -132,11 +171,18 @@ def main():
     parser.add_argument("target", type=Path)
     parser.add_argument("--terms", type=Path)
     parser.add_argument("--source-exact", action="store_true")
+    parser.add_argument("--claims", type=Path, nargs=2, metavar=("SOURCE", "TARGET"),
+                        help="compare evidence-backed JSONL claim records")
     args = parser.parse_args()
     try:
         terms, exact = ledger(args.terms)
-        differences = list(compare(sections(args.source), sections(args.target),
-                                   terms, exact or args.source_exact))
+        source, target = sections(args.source), sections(args.target)
+        differences = list(compare(source, target, terms, exact or args.source_exact))
+        if args.claims:
+            left = read_claims(args.claims[0], source)
+            right = read_claims(args.claims[1], target)
+            differences.extend(compare_claims(left, right))
+            print(f"Claims: {len(left)} source, {len(right)} translation")
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
     for section, message in differences:

@@ -18,6 +18,22 @@ Run `bash tests/run.sh` to exercise the lint, fidelity, extraction and
 available rendering paths. Use `bash scripts/preflight.sh` to inspect
 the local PDF toolchain.
 
+## Try the claim comparison
+
+Follow the [claim protocol](references/claims.md) for extraction and review.
+From the repository root, the first example should exit 0. The second should
+report a change from possible to certain and exit 1.
+
+```bash
+d=examples/claims
+python3 scripts/check-fidelity.py "$d/source.txt" "$d/fa.txt" --claims "$d/source.jsonl" "$d/fa.jsonl"
+python3 scripts/check-fidelity.py "$d/source.txt" "$d/changed.txt" --claims "$d/source.jsonl" "$d/changed.jsonl"
+```
+
+The [100 contrast pairs](tests/fixtures/claims.tsv) include 88 controlled
+template variations. Use them for regression and reviewer calibration.
+They are not an independent estimate of translation accuracy.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Vazirmatn, fetched by

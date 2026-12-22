@@ -39,9 +39,14 @@ for established Persian equivalents or `source-exact` for exact English
 forms. Keep identifiers intact. Use [Persian style](references/persian-style.md).
 Preserve the original precision, calendar, dates, units and symbols.
 
-Follow [translation and verification](references/translation.md) in three
-passes. Draft by meaning across each paragraph, read the Persian alone
-for fluency and coherence, then compare the revised claims to the source.
+Use four stages for [translation and verification](references/translation.md).
+First [extract claims](references/claims.md) from the source before drafting.
+Translate by paragraph, then edit the Persian alone for fluency and coherence.
+Finally extract claims from the edited text independently and reconcile them
+with the originals. Repeat the last two stages for corrections. Keep quick
+checks in memory. For documents and publication use paired claim files for
+scientific claims alongside the existing fidelity checks. For bilingual review
+compare the supplied texts directly, within the requested scope.
 Resolve ambiguities that affect the science. Use the paired fidelity check
 for documents and [quality review](references/quality-review.md) for
 severity and scoring. Unresolved critical errors block approval.

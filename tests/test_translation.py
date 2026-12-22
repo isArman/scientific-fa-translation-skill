@@ -1,5 +1,7 @@
 """Behavior checks for project terminology, inclusion, extraction and transfer."""
 from pathlib import Path
+import csv
+import json
 import re
 import runpy
 import subprocess
@@ -95,6 +97,55 @@ class TranslationTests(unittest.TestCase):
         self.write("en.txt", source)
         self.write("fa.txt", target)
         return self.invoke("check-fidelity.py", "en.txt", "fa.txt", "--terms", "terms.tsv", status=status)
+
+    def test_claim_pairs(self):
+        with (ROOT / "tests/fixtures/claims.tsv").open(encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+            self.assertGreaterEqual(len(rows), 100)
+            self.assertEqual(len({r["source"] for r in rows}), len(rows))
+            for row in rows:
+                self.assertNotEqual(row["accepted"], row["rejected"])
+                with self.subTest(source=row["source"]):
+                    self.compare(row["source"], row["accepted"])
+                    if row["risk"] == "group":
+                        report = self.compare(row["source"], row["rejected"], 1)
+                        self.assertIn("group ", report)
+
+    def test_claim_examples(self):
+        folder = ROOT / "examples/claims"
+        for name, status in [("fa", 0), ("changed", 1)]:
+            report = self.invoke("check-fidelity.py", folder / "source.txt",
+                                 folder / f"{name}.txt", "--claims", folder / "source.jsonl",
+                                 folder / f"{name}.jsonl", status=status)
+            if status:
+                self.assertIn("claim R1 certainty", report)
+
+    def test_claim_alignment(self):
+        self.write("text", "Signal detected.")
+        first = dict(id="a", section="(body)", quote="Signal detected.",
+                     subject="sensor", metric="signal", polarity="positive")
+        second = dict(first, id="b", metric="detection")
+        def compare(records, status):
+            for name, data in [("src", [first, second]), ("dst", records)]:
+                self.write(name, "\n".join(map(json.dumps, data)))
+            return self.invoke("check-fidelity.py", "text", "text", "--claims",
+                               "src", "dst", status=status)
+        compare([second, first], 0)
+        report = compare([dict(first, polarity="negative"), dict(second, id="c")], 1)
+        for issue in ["claim a polarity", "missing claim b", "extra claim c"]:
+            self.assertIn(issue, report)
+        for invalid in [[], [first, first], [dict(first, quote="absent")],
+                        [dict(first, value=2)], [{}], [dict(first, typo="x")]]:
+            compare(invalid, 2)
+
+    def test_group_context(self):
+        self.compare("Control and treatment: 10% and 20%, respectively.",
+                     "گروه شاهد ۱۰٪ و گروه درمان ۲۰٪.")
+        self.compare("Control 10%, treatment 20%. `control 5%`",
+                     "`control 5%` گروه درمان ۲۰٪، گروه شاهد ۱۰٪.")
+        report = self.compare("@@ trial\nControl 10%, treatment 20%.",
+                              "@@ trial\nشاهد ۲۰٪، درمان ۱۰٪.", 1)
+        self.assertIn("trial: group control: source 10%, translation 20%", report)
 
     def test_quantities(self):
         self.compare("Figure 2: −3.1 ms, 9%, 4.2.1 [12]", "شکل ۲، −۳٫۱ ms، ۹٪، 4.2.1 [12]")

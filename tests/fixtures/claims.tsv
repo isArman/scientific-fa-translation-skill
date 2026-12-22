@@ -1,0 +1,101 @@
+risk	source	accepted	rejected
+group	Control 10%, treatment 20%.	گروه درمان ۲۰٪، گروه شاهد ۱۰٪.	گروه شاهد ۲۰٪، گروه درمان ۱۰٪.
+group	Group A: 3.5 ms and group B: 7 ms.	۳٫۵ ms در گروه A و ۷ ms در گروه B.	۷ ms در گروه A و ۳٫۵ ms در گروه B.
+group	12% in the intervention arm versus 8% in the placebo arm.	در گروه دارونما ۸٪ و در گروه مداخله ۱۲٪ بود.	در گروه دارونما ۱۲٪ و در گروه مداخله ۸٪ بود.
+group	The control group received 5 mg. The treatment group received 15 mg.	گروه کنترل ۵ mg و گروه درمان ۱۵ mg دریافت کردند.	گروه کنترل ۱۵ mg و گروه درمان ۵ mg دریافت کردند.
+certainty	The estimate may be biased.	ممکن است برآورد سوگیری داشته باشد.	برآورد سوگیری دارد.
+negation	Not all samples failed.	دست‌کم یک نمونه در آزمون رد نشد.	همهٔ نمونه‌ها در آزمون رد شدند.
+causality	Exposure was associated with higher risk.	مواجهه با خطر بیشتر همراه بود.	مواجهه خطر را افزایش داد.
+condition	The device starts only if the seal is intact.	دستگاه فقط در صورتی روشن می‌شود که آب‌بند سالم باشد.	اگر آب‌بند سالم باشد، دستگاه روشن می‌شود.
+evidence	The study did not establish an effect.	این مطالعه وجود اثر را اثبات نکرد.	این مطالعه نبود اثر را اثبات کرد.
+direction	Latency decreased as load increased.	با افزایش بار، تأخیر کاهش یافت.	با افزایش بار، تأخیر بیشتر شد.
+scope	The result holds only for adults.	این نتیجه فقط دربارهٔ بزرگسالان صدق می‌کند.	این نتیجه دربارهٔ همهٔ گروه‌های سنی صدق می‌کند.
+baseline	The rate fell by 5%.	نرخ ۵٪ کاهش یافت.	نرخ به ۵٪ کاهش یافت.
+certainty	Resonance may occur.	ممکن است تشدید رخ دهد.	تشدید قطعاً رخ می‌دهد.
+certainty	A delay may occur.	ممکن است تأخیر رخ دهد.	تأخیر قطعاً رخ می‌دهد.
+certainty	Data loss may occur.	ممکن است از دست رفتن داده‌ها رخ دهد.	از دست رفتن داده‌ها قطعاً رخ می‌دهد.
+certainty	An eclipse may occur.	ممکن است گرفت رخ دهد.	گرفت قطعاً رخ می‌دهد.
+certainty	A phase transition may occur.	ممکن است گذار فاز رخ دهد.	گذار فاز قطعاً رخ می‌دهد.
+certainty	A collision may occur.	ممکن است برخورد رخ دهد.	برخورد قطعاً رخ می‌دهد.
+certainty	A leak may occur.	ممکن است نشتی رخ دهد.	نشتی قطعاً رخ می‌دهد.
+certainty	A measurement error may occur.	ممکن است خطای اندازه‌گیری رخ دهد.	خطای اندازه‌گیری قطعاً رخ می‌دهد.
+negation	We did not detect a signal.	سیگنالی را شناسایی نکردیم.	سیگنالی را شناسایی کردیم.
+negation	We did not detect any drift.	رانشی را شناسایی نکردیم.	رانشی را شناسایی کردیم.
+negation	We did not detect a fault.	خطایی را شناسایی نکردیم.	خطایی را شناسایی کردیم.
+negation	We did not detect a difference.	تفاوتی را شناسایی نکردیم.	تفاوتی را شناسایی کردیم.
+negation	We did not detect a trend.	روندی را شناسایی نکردیم.	روندی را شناسایی کردیم.
+negation	We did not detect a correlation.	همبستگی‌ای را شناسایی نکردیم.	همبستگی‌ای را شناسایی کردیم.
+negation	We did not detect a defect.	نقصی را شناسایی نکردیم.	نقصی را شناسایی کردیم.
+negation	We did not detect a change in pressure.	تغییری در فشار را شناسایی نکردیم.	تغییری در فشار را شناسایی کردیم.
+causality	Fatigue was associated with more errors.	خستگی با خطاهای بیشتر همراه بود.	خستگی باعث افزایش خطاها شد.
+causality	Noise was associated with more errors.	نویز با خطاهای بیشتر همراه بود.	نویز باعث افزایش خطاها شد.
+causality	High load was associated with more errors.	بار زیاد با خطاهای بیشتر همراه بود.	بار زیاد باعث افزایش خطاها شد.
+causality	Longer exposure was associated with more errors.	مواجههٔ طولانی‌تر با خطاهای بیشتر همراه بود.	مواجههٔ طولانی‌تر باعث افزایش خطاها شد.
+causality	Poor lighting was associated with more errors.	نور ناکافی با خطاهای بیشتر همراه بود.	نور ناکافی باعث افزایش خطاها شد.
+causality	Time pressure was associated with more errors.	فشار زمانی با خطاهای بیشتر همراه بود.	فشار زمانی باعث افزایش خطاها شد.
+causality	Low resolution was associated with more errors.	وضوح پایین با خطاهای بیشتر همراه بود.	وضوح پایین باعث افزایش خطاها شد.
+causality	Packet loss was associated with more errors.	از دست رفتن بسته‌ها با خطاهای بیشتر همراه بود.	از دست رفتن بسته‌ها باعث افزایش خطاها شد.
+condition	Recording starts only if the sensor is active.	ضبط فقط در صورتی آغاز می‌شود که حسگر فعال باشد.	هرگاه حسگر فعال باشد، ضبط آغاز می‌شود.
+condition	Recording starts only if the clock is synchronized.	ضبط فقط در صورتی آغاز می‌شود که ساعت همگام باشد.	هرگاه ساعت همگام باشد، ضبط آغاز می‌شود.
+condition	Recording starts only if power is available.	ضبط فقط در صورتی آغاز می‌شود که برق وصل باشد.	هرگاه برق وصل باشد، ضبط آغاز می‌شود.
+condition	Recording starts only if the buffer is empty.	ضبط فقط در صورتی آغاز می‌شود که بافر خالی باشد.	هرگاه بافر خالی باشد، ضبط آغاز می‌شود.
+condition	Recording starts only if the lens is clean.	ضبط فقط در صورتی آغاز می‌شود که عدسی تمیز باشد.	هرگاه عدسی تمیز باشد، ضبط آغاز می‌شود.
+condition	Recording starts only if the device is stationary.	ضبط فقط در صورتی آغاز می‌شود که دستگاه ثابت باشد.	هرگاه دستگاه ثابت باشد، ضبط آغاز می‌شود.
+condition	Recording starts only if the user agrees.	ضبط فقط در صورتی آغاز می‌شود که کاربر موافق باشد.	هرگاه کاربر موافق باشد، ضبط آغاز می‌شود.
+condition	Recording starts only if the sample is ready.	ضبط فقط در صورتی آغاز می‌شود که نمونه آماده باشد.	هرگاه نمونه آماده باشد، ضبط آغاز می‌شود.
+scope	Only adults were included.	فقط بزرگسالان در مطالعه گنجانده شدند.	بزرگسالان نیز در مطالعه گنجانده شدند.
+scope	Only urban schools were included.	فقط مدارس شهری در مطالعه گنجانده شدند.	مدارس شهری نیز در مطالعه گنجانده شدند.
+scope	Only coastal cities were included.	فقط شهرهای ساحلی در مطالعه گنجانده شدند.	شهرهای ساحلی نیز در مطالعه گنجانده شدند.
+scope	Only trained observers were included.	فقط مشاهده‌گران آموزش‌دیده در مطالعه گنجانده شدند.	مشاهده‌گران آموزش‌دیده نیز در مطالعه گنجانده شدند.
+scope	Only volunteers were included.	فقط داوطلبان در مطالعه گنجانده شدند.	داوطلبان نیز در مطالعه گنجانده شدند.
+scope	Only native speakers were included.	فقط گویشوران بومی در مطالعه گنجانده شدند.	گویشوران بومی نیز در مطالعه گنجانده شدند.
+scope	Only public hospitals were included.	فقط بیمارستان‌های دولتی در مطالعه گنجانده شدند.	بیمارستان‌های دولتی نیز در مطالعه گنجانده شدند.
+scope	Only new users were included.	فقط کاربران جدید در مطالعه گنجانده شدند.	کاربران جدید نیز در مطالعه گنجانده شدند.
+direction	Sensitivity increased after calibration.	پس از کالیبراسیون، حساسیت افزایش یافت.	پس از کالیبراسیون، حساسیت کاهش یافت.
+direction	Accuracy increased after calibration.	پس از کالیبراسیون، دقت افزایش یافت.	پس از کالیبراسیون، دقت کاهش یافت.
+direction	Latency increased after calibration.	پس از کالیبراسیون، تأخیر افزایش یافت.	پس از کالیبراسیون، تأخیر کاهش یافت.
+direction	Noise increased after calibration.	پس از کالیبراسیون، نویز افزایش یافت.	پس از کالیبراسیون، نویز کاهش یافت.
+direction	The output voltage increased after calibration.	پس از کالیبراسیون، ولتاژ خروجی افزایش یافت.	پس از کالیبراسیون، ولتاژ خروجی کاهش یافت.
+direction	The sampling rate increased after calibration.	پس از کالیبراسیون، نرخ نمونه‌برداری افزایش یافت.	پس از کالیبراسیون، نرخ نمونه‌برداری کاهش یافت.
+direction	The mean error increased after calibration.	پس از کالیبراسیون، میانگین خطا افزایش یافت.	پس از کالیبراسیون، میانگین خطا کاهش یافت.
+direction	Power consumption increased after calibration.	پس از کالیبراسیون، مصرف توان افزایش یافت.	پس از کالیبراسیون، مصرف توان کاهش یافت.
+baseline	The response rate rose by 8%.	نرخ پاسخ ۸٪ افزایش یافت.	نرخ پاسخ به ۸٪ افزایش یافت.
+baseline	The error rate rose by 8%.	نرخ خطا ۸٪ افزایش یافت.	نرخ خطا به ۸٪ افزایش یافت.
+baseline	Efficiency rose by 8%.	بازده ۸٪ افزایش یافت.	بازده به ۸٪ افزایش یافت.
+baseline	The unemployment rate rose by 8%.	نرخ بیکاری ۸٪ افزایش یافت.	نرخ بیکاری به ۸٪ افزایش یافت.
+baseline	Relative humidity rose by 8%.	رطوبت نسبی ۸٪ افزایش یافت.	رطوبت نسبی به ۸٪ افزایش یافت.
+baseline	The rejection rate rose by 8%.	نرخ رد ۸٪ افزایش یافت.	نرخ رد به ۸٪ افزایش یافت.
+baseline	Market share rose by 8%.	سهم بازار ۸٪ افزایش یافت.	سهم بازار به ۸٪ افزایش یافت.
+baseline	The dropout rate rose by 8%.	نرخ ترک تحصیل ۸٪ افزایش یافت.	نرخ ترک تحصیل به ۸٪ افزایش یافت.
+time	We measured density before heating.	چگالی را پیش از گرم کردن اندازه گرفتیم.	چگالی را پس از گرم کردن اندازه گرفتیم.
+time	We measured viscosity before heating.	گرانروی را پیش از گرم کردن اندازه گرفتیم.	گرانروی را پس از گرم کردن اندازه گرفتیم.
+time	We measured mass before heating.	جرم را پیش از گرم کردن اندازه گرفتیم.	جرم را پس از گرم کردن اندازه گرفتیم.
+time	We measured volume before heating.	حجم را پیش از گرم کردن اندازه گرفتیم.	حجم را پس از گرم کردن اندازه گرفتیم.
+time	We measured resistance before heating.	مقاومت را پیش از گرم کردن اندازه گرفتیم.	مقاومت را پس از گرم کردن اندازه گرفتیم.
+time	We measured conductivity before heating.	رسانایی را پیش از گرم کردن اندازه گرفتیم.	رسانایی را پس از گرم کردن اندازه گرفتیم.
+time	We measured pressure before heating.	فشار را پیش از گرم کردن اندازه گرفتیم.	فشار را پس از گرم کردن اندازه گرفتیم.
+time	We measured elasticity before heating.	کشسانی را پیش از گرم کردن اندازه گرفتیم.	کشسانی را پس از گرم کردن اندازه گرفتیم.
+comparator	The temperature was higher than in the reference sample.	دما بیشتر از نمونهٔ مرجع بود.	دما کمتر از نمونهٔ مرجع بود.
+comparator	The moisture content was higher than in the reference sample.	میزان رطوبت بیشتر از نمونهٔ مرجع بود.	میزان رطوبت کمتر از نمونهٔ مرجع بود.
+comparator	The salt concentration was higher than in the reference sample.	غلظت نمک بیشتر از نمونهٔ مرجع بود.	غلظت نمک کمتر از نمونهٔ مرجع بود.
+comparator	The melting point was higher than in the reference sample.	نقطهٔ ذوب بیشتر از نمونهٔ مرجع بود.	نقطهٔ ذوب کمتر از نمونهٔ مرجع بود.
+comparator	The mean speed was higher than in the reference sample.	تندی میانگین بیشتر از نمونهٔ مرجع بود.	تندی میانگین کمتر از نمونهٔ مرجع بود.
+comparator	The carbon content was higher than in the reference sample.	مقدار کربن بیشتر از نمونهٔ مرجع بود.	مقدار کربن کمتر از نمونهٔ مرجع بود.
+comparator	The refractive index was higher than in the reference sample.	ضریب شکست بیشتر از نمونهٔ مرجع بود.	ضریب شکست کمتر از نمونهٔ مرجع بود.
+comparator	The boiling point was higher than in the reference sample.	نقطهٔ جوش بیشتر از نمونهٔ مرجع بود.	نقطهٔ جوش کمتر از نمونهٔ مرجع بود.
+evidence	The simulation predicted a collapse.	شبیه‌سازی فروریزش را پیش‌بینی کرد.	آزمایش فروریزش را تأیید کرد.
+evidence	The simulation predicted a temperature drop.	شبیه‌سازی افت دما را پیش‌بینی کرد.	آزمایش افت دما را تأیید کرد.
+evidence	The simulation predicted a delay.	شبیه‌سازی تأخیر را پیش‌بینی کرد.	آزمایش تأخیر را تأیید کرد.
+evidence	The simulation predicted an oscillation.	شبیه‌سازی نوسان را پیش‌بینی کرد.	آزمایش نوسان را تأیید کرد.
+evidence	The simulation predicted a pressure rise.	شبیه‌سازی افزایش فشار را پیش‌بینی کرد.	آزمایش افزایش فشار را تأیید کرد.
+evidence	The simulation predicted a shift in frequency.	شبیه‌سازی تغییر بسامد را پیش‌بینی کرد.	آزمایش تغییر بسامد را تأیید کرد.
+evidence	The simulation predicted a fracture.	شبیه‌سازی شکستگی را پیش‌بینی کرد.	آزمایش شکستگی را تأیید کرد.
+evidence	The simulation predicted a reduction in drag.	شبیه‌سازی کاهش نیروی پسا را پیش‌بینی کرد.	آزمایش کاهش نیروی پسا را تأیید کرد.
+bound	At least 3 files were missing.	دست‌کم ۳ پرونده وجود نداشت.	حداکثر ۳ پرونده وجود نداشت.
+bound	At least 5 records were missing.	دست‌کم ۵ رکورد وجود نداشت.	حداکثر ۵ رکورد وجود نداشت.
+bound	At least 7 pages were missing.	دست‌کم ۷ صفحه وجود نداشت.	حداکثر ۷ صفحه وجود نداشت.
+bound	At least 9 responses were missing.	دست‌کم ۹ پاسخ وجود نداشت.	حداکثر ۹ پاسخ وجود نداشت.
+bound	At least 12 entries were missing.	دست‌کم ۱۲ مدخل وجود نداشت.	حداکثر ۱۲ مدخل وجود نداشت.
+bound	At least 15 samples were missing.	دست‌کم ۱۵ نمونه وجود نداشت.	حداکثر ۱۵ نمونه وجود نداشت.
+bound	At least 20 images were missing.	دست‌کم ۲۰ تصویر وجود نداشت.	حداکثر ۲۰ تصویر وجود نداشت.
+bound	At least 30 observations were missing.	دست‌کم ۳۰ مشاهده وجود نداشت.	حداکثر ۳۰ مشاهده وجود نداشت.
